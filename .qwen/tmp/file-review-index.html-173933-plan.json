@@ -1,0 +1,36 @@
+{
+  "target": "index.html",
+  "diffPath": ".qwen/tmp/qwen-review-index.html-diff.txt",
+  "diffPathAbsolute": "/home/enzo/Workspace/GitHub/dovganalexey.github.io/.qwen/tmp/qwen-review-index.html-diff.txt",
+  "diffLines": 0,
+  "diffChars": 0,
+  "srcDiffLines": 0,
+  "testDiffLines": 0,
+  "docsDiffLines": 0,
+  "generatedDiffLines": 0,
+  "wrapperSignal": false,
+  "chunks": [],
+  "files": [],
+  "selection": {
+    "schemaVersion": "qwen.review-selection/v1",
+    "sourceArtifactSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "selectionSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "budget": {
+    "inlineAngles": 3,
+    "candidateFloor": 0,
+    "sweep": false,
+    "specialistCap": 0,
+    "verifyShard": 8,
+    "agentToolBudget": 30,
+    "reverseAuditRounds": 10
+  },
+  "deadlineSeconds": 28800,
+  "deadlineSource": "default",
+  "untrackedFiles": [],
+  "skippedFiles": [],
+  "cachePath": ".qwen/review-cache/file-index.html-0eb54730.json",
+  "cacheCandidatePath": ".qwen/tmp/qwen-review-index.html-cache-candidate.json",
+  "cacheCandidateStateId": "5d373f66f13fe61a37ab52868afce78580c00d1b905f0e1ce0da2136d83ee3e9",
+  "effort": "medium"
+}

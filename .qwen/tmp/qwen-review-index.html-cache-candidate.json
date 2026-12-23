@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "target": "index.html",
+  "headSha": "195e25a995be27fecbf6ecc0fb9e00b2925fbc76",
+  "files": {
+    "index.html": "100644:8209377680ca6c95ae313142d4895a5ebb8f9ae2:diff=unspecified,binary=unspecified,text=unspecified"
+  },
+  "stateId": "5d373f66f13fe61a37ab52868afce78580c00d1b905f0e1ce0da2136d83ee3e9",
+  "lastModelId": "qwen4-max@66d17332",
+  "untracked": true,
+  "source": "index.html"
+}

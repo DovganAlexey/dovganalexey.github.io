@@ -1,0 +1,28 @@
+{
+  "target": {
+    "type": "file",
+    "path": "index.html"
+  },
+  "effort": "medium",
+  "effortSource": "default",
+  "comment": {
+    "requested": false,
+    "effective": false
+  },
+  "fix": {
+    "requested": false,
+    "effective": false
+  },
+  "severityFloor": "auto",
+  "severityFloorSource": "default",
+  "topology": "auto",
+  "topologySource": "default",
+  "resume": {
+    "requested": false,
+    "effective": false
+  },
+  "promotedNumberTarget": false,
+  "extraTokens": [],
+  "unknownFlags": [],
+  "warnings": []
+}
