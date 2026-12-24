@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#06090e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2306090e'/><circle cx='16' cy='11' r='6.5' fill='%23ffb454' opacity='.22'/><circle cx='16' cy='11' r='2.2' fill='%23ffb454'/><path d='M13.4 12.6 L18.6 12.6 L26 29 L6 29 Z' fill='%2318212c'/><path d='M16 15.5 L16 29' stroke='%23e9e6dc' stroke-width='1.6' stroke-dasharray='3 3' opacity='.7'/></svg>">
 <title>THE LAST EXIT — Cycle 01</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,6 +48,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation:none
   overflow:hidden;background:var(--asphalt-950);z-index:0}
 
 #bgWrap{position:absolute;inset:0;z-index:0;will-change:transform}
+#stage.cut{background:#000}
 #bgPhoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:none}
 #bgPhoto.on{display:block}
 #bgSvg{position:absolute;inset:0;width:100%;height:100%}
@@ -64,6 +67,12 @@ body.scene-white #fogSvg{opacity:.25}
 #openHit.on{display:block}
 #clickHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:16;pointer-events:none;font-family:var(--fm);font-size:calc(var(--u)*1.75);letter-spacing:.36em;color:var(--sodium);opacity:0;transition:opacity calc(1s*var(--ak));text-shadow:0 0 14px rgba(255,180,84,.55),0 2px 10px #000;white-space:nowrap;max-width:calc(var(--u)*94);text-align:center}
 #clickHint.show{opacity:.85;animation:hintPulse calc(2.6s*var(--ak)) ease-in-out infinite}
+#cycleStamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:16;
+  pointer-events:none;font-family:var(--fm);font-size:calc(var(--u)*4);letter-spacing:.36em;
+  color:var(--sodium);text-shadow:0 0 calc(var(--u)*1.6) rgba(255,180,84,.5),0 2px 12px #000;
+  white-space:nowrap;max-width:calc(var(--u)*94);text-align:center;
+  opacity:0;visibility:hidden;transition:opacity .38s ease,visibility .38s}
+#cycleStamp.show{opacity:.9;visibility:visible}
 
 #tbc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:16;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.75);
@@ -73,7 +82,7 @@ body.scene-white #fogSvg{opacity:.25}
 #tbc .ec{opacity:0;text-shadow:0 0 2px rgba(0,0,0,.95),0 0 7px rgba(0,0,0,.85),0 2px 14px rgba(0,0,0,.7)}
 #tbc .ec.show{opacity:.94}
 #tbc .l1,#tbc .l2{font-size:calc(var(--u)*1.75);letter-spacing:.36em;font-weight:600}
-#ecLine1,#ecThanks{transition:opacity 1s ease;transform:translateY(-70px)}
+#ecLine1{transition:opacity 1s ease;transform:translateY(-70px)}
 #ecLine2,#ecRow{transition:opacity 2s ease;transform:translateY(-70px)}
 #ecGo{transition:opacity .8s ease;transform:translateY(210px)}
 #tbc .go{font-size:calc(var(--u)*1.5);letter-spacing:.3em;
@@ -88,8 +97,7 @@ body.scene-white #fogSvg{opacity:.25}
 .ec-slot .ec-card{position:relative;inset:auto;width:100%;height:100%;cursor:default;
   text-shadow:none;white-space:normal;letter-spacing:normal;font-family:var(--fb);font-weight:400}
 #hpHint{position:absolute;left:50%;bottom:calc(var(--u)*2.5);transform:translateX(-50%);
-  font-family:var(--fm);font-size:calc(var(--u)*1.75);letter-spacing:.36em;color:var(--sodium);
-  text-shadow:none;white-space:nowrap;max-width:calc(var(--u)*94);text-align:center}
+  display:block;width:calc(var(--u)*32/3);max-width:78%;height:auto}
 @keyframes hintPulse{0%,100%{opacity:.32}50%{opacity:.92}}
 
 #titleScreen{position:absolute;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -441,15 +449,15 @@ body.dragging-active .card{cursor:grabbing}
   </div>
   <img id="gameTitle" src="assets/image/game_title.png" alt="The Last Exit">
   <img id="playBtn" src="assets/image/play_btn.png" alt="Play">
-  <div id="hpHint" data-t="ui_headphones"></div>
+  <img id="hpHint" src="assets/image/use_headphones.png" alt="" onerror="this.style.visibility='hidden'">
 </div>
 <div id="clickHint" data-t="ui_get_up"></div>
+<div id="cycleStamp"></div>
 <div id="tbc">
-  <div class="ec l1" id="ecLine1" data-t="ui_cycle_done"></div>
-  <div class="ec l1" id="ecThanks" data-t="ui_thanks"></div>
+  <div class="ec l1" id="ecLine1"></div>
   <div class="ec l2" id="ecLine2" data-t="ui_pc_collected"></div>
   <div class="ec ec-row" id="ecRow"></div>
-  <div class="ec go" id="ecGo" data-t="ui_click_restart"></div>
+  <div class="ec go" id="ecGo" data-t="ui_click_continue"></div>
 </div>
 
 <div id="topScrim"></div>
@@ -492,8 +500,8 @@ body.dragging-active .card{cursor:grabbing}
   <div class="mrow" style="--acc:#f2d38a"><label for="vol_master">MASTER</label><output id="voln_master">70</output><input id="vol_master" type="range" min="0" max="100" step="1" value="70"></div>
   <div class="mrow" style="--acc:#84b4d8"><label for="vol_sfx">CARDS</label><output id="voln_sfx">42</output><input id="vol_sfx" type="range" min="0" max="100" step="1" value="42"></div>
   <div class="mrow" style="--acc:#52e0a4"><label for="vol_amb">AMBIENCE</label><output id="voln_amb">16</output><input id="vol_amb" type="range" min="0" max="100" step="1" value="16"></div>
+  <div class="mrow" style="--acc:#e07a3c"><label for="vol_engine">ENGINE</label><output id="voln_engine">28</output><input id="vol_engine" type="range" min="0" max="100" step="1" value="28"></div>
   <div class="mrow" style="--acc:#a98cd8"><label for="vol_music">MUSIC</label><output id="voln_music">50</output><input id="vol_music" type="range" min="0" max="100" step="1" value="50"></div>
-  <div class="mrow" style="--acc:#ffb454"><label for="vol_ui">UI</label><output id="voln_ui">22</output><input id="vol_ui" type="range" min="0" max="100" step="1" value="22"></div>
 </div>
 <button id="soundBtn" class="off" aria-pressed="false"><span class="dot"></span><span id="soundTxt">SOUND OFF</span></button>
 <button id="motionBtn" aria-pressed="true"><span class="dot"></span><span id="motionTxt">MOTION ON</span></button>
@@ -527,6 +535,11 @@ body.dragging-active .card{cursor:grabbing}
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
+
+var ASSET_VER="1";        // поднимите, чтобы сбросить все кешированные ассеты в проде
+var DEV_NOCACHE=true;     // false на VDS
+var CACHE_BUST=DEV_NOCACHE?String(Date.now()):ASSET_VER;
+function assetURL(p){return p+(p.indexOf("?")===-1?"?":"&")+"v="+CACHE_BUST;}
 
 /* ============================================================
    I18N — keys only in this file. Every value is read from
@@ -571,6 +584,7 @@ function applyI18n(){
     var on=b.getAttribute("data-lang")===LANG;
     b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));
   });
+  var hp=$("hpHint");if(hp)hp.alt=T("ui_headphones");
   Object.keys(els).forEach(function(id){
     var el=els[id];if(!el||!CARDS[id])return;
     var nm=el.querySelector(".cname");if(nm)nm.innerHTML=nameLines(id);
@@ -614,7 +628,7 @@ function loadLang(lang){
   if(typeof fetch!=="function"){fail("fetch unavailable in this browser");return;}
   if(location.protocol==="file:"){fail("blocked — page opened from file://");return;}
   /* unique URL + no-store: the browser cannot serve a previous copy */
-  fetch(path+"?v="+Date.now(),{cache:"no-store"})
+    fetch(assetURL(path),{cache:DEV_NOCACHE?"no-store":"default"})
     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status+" "+r.statusText);return r.text();})
     .then(function(t){
       var d=parseText(t);
@@ -628,23 +642,22 @@ function setLang(l){if(LANGS.indexOf(l)===-1||l===LOADED_LANG)return;loadLang(l)
 /* ===== BACKGROUNDS ===== */
 var BG={
   opening:"assets/background/opening.png",
-  driver:"assets/background/draiver.png",
+  driver:"assets/background/driver.png",
   station:"assets/background/gas_station.png",
   station_interior:"assets/background/station_interior.png",
   fallen_tree:"assets/background/fallen_tree.png",
-  tree_initials:"assets/background/tree_initials.png",
-  white_light:"assets/background/white_light.png"
+  tree_initials:"assets/background/tree_initials.png"
 };
 var BG_ALT={driver:"assets/background/driver.png"};
 var FB_FOR={opening:"opening",driver:"driver",station:"station",station_interior:"station",
-            fallen_tree:"driver",tree_initials:"driver",white_light:"driver"};
+            fallen_tree:"driver",tree_initials:"driver"};
 
 /* one promise per plate: downloaded AND decoded. Resolves on error too, so a
    missing file degrades to the SVG fallback instead of stranding the scene. */
-var bgLoad={};
+var bgLoad={},bgPaint=Promise.resolve();
 function bgReady(name){
   if(bgLoad[name])return bgLoad[name];
-  var src=BG[name];
+  var src=BG[name]?assetURL(BG[name]):null;
   if(!src){bgLoad[name]=Promise.resolve();return bgLoad[name];}
   bgLoad[name]=new Promise(function(res){
     var settled=false;
@@ -657,7 +670,7 @@ function bgReady(name){
         var alt=new Image();
         alt.onload=function(){decoded(alt);};
         alt.onerror=finish;
-        alt.src=BG_ALT[name];
+                alt.src=assetURL(BG_ALT[name]);
         return;
       }
       finish();
@@ -670,7 +683,7 @@ function bgReady(name){
 function whenReady(name,cb){
   var fired=false;
   var go=function(){if(fired)return;fired=true;cb();};
-  bgReady(name).then(go);
+  Promise.all([bgReady(name),bgPaint]).then(go,go);
   setTimeout(go,8000);
 }
 
@@ -685,17 +698,16 @@ function syncWidgetVisibility(){
   document.body.classList.toggle("widgets-hidden",HIDE_WIDGETS&&!widgetsForced);
 }
 var DEBUG=false;
-var DEBUG_ORDER=["opening","driver","station","station_interior","fallen_tree","tree_initials","white_light"];
+var DEBUG_ORDER=["opening","driver","station","station_interior","fallen_tree","tree_initials"];
 var DEBUG_SETUP={
   driver:{cards:["DASHBOARD"],title:true,obj:"obj_explore_dashboard"},
   station:{cards:["PUMPS","DOOR"],obj:"obj_search_station"},
   station_interior:{cards:["COUNTER"],keep:["PUMPS"],grant:["PUMPS"],obj:"obj_behind_counter"},
   fallen_tree:{cards:["FALLEN_TREE"],obj:"obj_road_blocked"},
-  tree_initials:{cards:[],grant:["INITIALS","BACK_TO_CAR"],obj:"obj_back_to_car"},
-  white_light:{end:true}
+  tree_initials:{cards:[],grant:["INITIALS","BACK_TO_CAR"],obj:"obj_back_to_car"}
 };
 var DEBUG_LABEL={opening:"OPENING",driver:"DRIVER",station:"GAS STATION",station_interior:"SHOP INTERIOR",
-  fallen_tree:"FALLEN TREE",tree_initials:"TREE INITIALS",white_light:"WHITE LIGHT"};
+  fallen_tree:"FALLEN TREE",tree_initials:"TREE INITIALS"};
 function syncDebugBadge(){
   var b=$("debugBadge");if(!b)return;
   b.classList.toggle("show",DEBUG);
@@ -724,6 +736,7 @@ function debugJump(name){
       enterLocation(cfg);
       debugGrant(["EXPLORE","APPLY","DRIVE"]);
       debugGrant(cfg.grant);
+      if(S.discovered.DRIVE&&!S.engine)engineIgnite();
       ambience("amb",1200);
     }
   },null,function(){
@@ -813,10 +826,10 @@ var DRIVE_DEST={
                msgKey:"msg_station",kind:"gold",amb:"amb"},
   WOODS_ROAD:{scene:"fallen_tree",cards:["FALLEN_TREE"],obj:"obj_road_blocked",
               msgKey:"msg_fallen_tree",kind:"warn"},
-  BACK_TO_CAR:{scene:"white_light",end:true,cut:"assets/cut_scene/white_light.mp4"}
+  BACK_TO_CAR:{scene:"opening",end:true,cut:"assets/cut_scene/white_light.mp4"}
 };
 
-var S;function freshState(){return{scene:"opening",ac:null,loc:{},pos:{},discovered:{},driven:{},actions:0,busy:false,z:10};}
+var S;function freshState(){return{scene:"opening",ac:null,loc:{},pos:{},discovered:{},driven:{},actions:0,busy:false,z:10,engine:false};}
 S=freshState();var els={};
 
 var sz=$("sz"),az=$("az"),topScrim=$("topScrim"),dragLayer=$("dragLayer"),travelLayer=$("travelLayer"),
@@ -846,46 +859,47 @@ function fitStage(){
    ============================================================ */
 var SND={
   master:0.70,
-  bus:{amb:0.16,sfx:0.42,ui:0.22,music:0.50},
+  bus:{amb:0.16,sfx:0.42,music:0.50,engine:0.28},
   rateJit:0.06,gainJit:0.15,maxVoices:8,ambFade:2400,
   files:{
     lift:   ["assets/audio/card_lift.mp3"],
-    slide:  ["assets/audio/card_slide.mp3"],
     flip:   ["assets/audio/card_flip.mp3"],
     place:  ["assets/audio/card_place_1.mp3","assets/audio/card_place_2.mp3","assets/audio/card_place_3.mp3"],
     reject: ["assets/audio/card_reject.mp3"],
     shake:  ["assets/audio/card_shake.mp3"],
     spawn:  ["assets/audio/card_lift.mp3"],
-    fade:   ["assets/audio/scene_fade.mp3"],
     amb:    ["assets/audio/amb_night_road_loop.mp3"],
-    medical:["assets/audio/medical_room.mp3"],
-    main:   ["assets/audio/main_theme.mp3"]
+    main:   ["assets/audio/main_theme.mp3"],
+    engine_start:["assets/audio/engine_start.mp3"],
+    engine_loop: ["assets/audio/engine_loop.mp3"]
   },
-  busOf:{lift:"sfx",slide:"sfx",flip:"sfx",place:"sfx",reject:"sfx",spawn:"sfx",
-         shake:"sfx",fade:"ui",amb:"amb",medical:"amb",main:"music"}
+  busOf:{lift:"sfx",flip:"sfx",place:"sfx",reject:"sfx",spawn:"sfx",
+         shake:"sfx",amb:"amb",main:"music",engine_start:"engine",engine_loop:"engine"}
 };
+/* штамп один раз, чтобы probe-fetch, декодер и html-пулы сходились на одном url */
+(function(){for(var sk in SND.files)SND.files[sk]=SND.files[sk].map(assetURL);})();
 var soundOn=true;
 try{var svSound=localStorage.getItem("tle-sound");if(svSound!==null)soundOn=svSound==="1";}catch(e){}
 
 var AC=null,SMaster=null,SBuses={},SBuffers={},SMode="none",SPools={},SRR={},
     SVoices=0,SAmb=null,SAmbKey=null,SReady=false,SIniting=false,SOk=0,SFail=0,STotal=0;
 
-var VOL_DEFAULT={master:0.70,sfx:0.42,amb:0.16,ui:0.22,music:0.50};
-var VOL_KEYS=[["master","MASTER"],["sfx","CARDS"],["amb","AMBIENCE"],["music","MUSIC"],["ui","UI"]];
-var BUS_KEYS=["amb","sfx","ui","music"];
+var VOL_DEFAULT={master:0.70,sfx:0.42,amb:0.16,music:0.50,engine:0.28};
+var VOL_KEYS=[["master","MASTER"],["sfx","CARDS"],["amb","AMBIENCE"],["engine","ENGINE"],["music","MUSIC"]];
+var BUS_KEYS=["amb","sfx","music","engine"];
 var mixPanel=$("mixPanel"),mixToggle=$("mixToggle"),mixReset=$("mixReset"),mixOpen=true;
 try{if(localStorage.getItem("tle-mix")==="0")mixOpen=false;}catch(e){}
 try{
   var sv=JSON.parse(localStorage.getItem("tle-vol")||"null");
   if(sv){
     if(typeof sv.master==="number")SND.master=clampNum(sv.master,0,1);
-    ["sfx","amb","ui","music"].forEach(function(b){if(typeof sv[b]==="number")SND.bus[b]=clampNum(sv[b],0,1);});
+        ["sfx","amb","music","engine"].forEach(function(b){if(typeof sv[b]==="number")SND.bus[b]=clampNum(sv[b],0,1);});
   }
 }catch(e){}
 function volGet(k){return k==="master"?SND.master:SND.bus[k];}
 function volSet(k,v){if(k==="master")SND.master=v;else SND.bus[k]=v;}
 function saveVol(){
-  try{localStorage.setItem("tle-vol",JSON.stringify({master:SND.master,sfx:SND.bus.sfx,amb:SND.bus.amb,ui:SND.bus.ui,music:SND.bus.music}));}catch(e){}
+    try{localStorage.setItem("tle-vol",JSON.stringify({master:SND.master,sfx:SND.bus.sfx,amb:SND.bus.amb,music:SND.bus.music,engine:SND.bus.engine}));}catch(e){}
 }
 var ambDuck=1,ambDuckRaf=0;
 function duckAmbience(target,ms){
@@ -895,12 +909,17 @@ function duckAmbience(target,ms){
     var k=Math.min(1,(performance.now()-t0)/d),e=k*k*(3-2*k);
     ambDuck=from+(target-from)*e;
     if(SBuses.amb)SBuses.amb.gain.value=SND.bus.amb*ambDuck;
+    if(SBuses.engine)SBuses.engine.gain.value=SND.bus.engine*ambDuck;
     if(k<1)ambDuckRaf=requestAnimationFrame(step);else ambDuckRaf=0;
   })();
 }
 function applyVolumes(){
   if(SMaster)SMaster.gain.value=soundOn?SND.master:0;
-  BUS_KEYS.forEach(function(b){if(SBuses[b])SBuses[b].gain.value=SND.bus[b]*(b==="amb"?ambDuck:1);});
+  BUS_KEYS.forEach(function(b){
+    if(!SBuses[b])return;
+    var f=(b==="amb")?ambDuck:(b==="engine")?ambDuck*engGate:1;
+    SBuses[b].gain.value=SND.bus[b]*f;
+  });
   if(SAmb&&SAmb.els&&!SAmb.xf){try{SAmb.els[SAmb.cur].volume=clampNum(SND.master*SND.bus[SAmb.bus]*(SAmb.bus==="amb"?ambDuck:1),0,1);}catch(e){}}
 }
 function syncMixer(){
@@ -931,7 +950,7 @@ mixToggle.addEventListener("click",function(){
 });
 mixReset.addEventListener("click",function(){
   SND.master=VOL_DEFAULT.master;
-  ["sfx","amb","ui","music"].forEach(function(b){SND.bus[b]=VOL_DEFAULT[b];});
+      ["sfx","amb","music","engine"].forEach(function(b){SND.bus[b]=VOL_DEFAULT[b];});
   applyVolumes();saveVol();syncMixer();
 });
 
@@ -995,7 +1014,7 @@ function htmlVoice(file){
   if(pool.length>=4)return null;
   var a=new Audio(file);a.preload="auto";pool.push(a);return a;
 }
-var SLast={},SGap={reject:140,shake:140,place:45,lift:60,slide:45,flip:60,spawn:45,fade:120};
+var SLast={},SGap={reject:140,shake:140,place:45,lift:60,flip:60,spawn:45};
 function sfx(key,vol){
   if(!soundOn||!SReady)return;
   var tNow=performance.now(),gap=SGap[key]||35;
@@ -1123,9 +1142,111 @@ function ambience(key,fadeMs,loop){
 function music(key,fadeMs){ambience(key,fadeMs,false);}
 function startSceneAudio(){
   if(!soundOn||!SReady)return;
+  if(S.engine&&!ENG)engineLoop();
   if(S.scene==="opening"){if(openPhase!=="title")music("main",2200);}
-  else if(S.scene==="white_light")music("main",2200);
-  else ambience("amb");
+  else ambience("amb",1400);
+}
+/* ---- engine: its own persistent layer, never touched by the scene bed.
+   Ignition once, idle loop one second later, alive across every scene change,
+   silenced only by the cut-scene duck. ---- */
+var ENG=null,engTimer=null;
+/* the idle engine is diegetic only where the car is the room you are standing in */
+var ENG_MUTE={opening:1,station_interior:1,tree_initials:1};
+var engGate=1,engGateRaf=0;
+function engineSceneGate(ms){
+  var target=ENG_MUTE[S.scene]?0:1;
+  if(engGateRaf)cancelAnimationFrame(engGateRaf);
+  var from=engGate,t0=performance.now(),d=Math.max(60,ms||600);
+  (function step(){
+    var k=Math.min(1,(performance.now()-t0)/d),e=k*k*(3-2*k);
+    engGate=from+(target-from)*e;
+    if(SBuses.engine)SBuses.engine.gain.value=SND.bus.engine*ambDuck*engGate;
+    if(k<1)engGateRaf=requestAnimationFrame(step);else engGateRaf=0;
+  })();
+}
+function engineVolume(){return clampNum(SND.master*SND.bus.engine*ambDuck*engGate,0,1);}
+function engineHtml(file,dur){
+  var list=[new Audio(file),new Audio(file)];
+  list.forEach(function(a){a.preload="auto";a.loop=false;a.volume=0;});
+  var st={els:list,cur:0,xf:0,raf:0,t0:performance.now(),fade:dur,dead:false};
+  ENG=st;
+  function playEl(a){var p=a.play();if(p&&p.catch)p.catch(function(){});}
+  list.forEach(function(a,i){
+    a.addEventListener("ended",function(){
+      if(st.dead||ENG!==st||st.cur!==i||st.xf)return;
+      st.cur=1-i;playEl(list[st.cur]);
+    });
+  });
+  function tick(){
+    if(st.dead||ENG!==st)return;
+    var now=performance.now(),
+        k=Math.min(1,(now-st.t0)/st.fade),
+        v=engineVolume()*k*k*(3-2*k),
+        a=list[st.cur],b=list[1-st.cur];
+    if(!st.xf&&isFinite(a.duration)&&a.duration>AMB_XF*2&&a.currentTime>=a.duration-AMB_XF){
+      st.xf=now;try{b.currentTime=0;}catch(x){}
+      playEl(b);
+    }
+    if(st.xf){
+      var x=Math.min(1,(now-st.xf)/(AMB_XF*1000))*Math.PI/2;
+      a.volume=clampNum(v*Math.cos(x),0,1);b.volume=clampNum(v*Math.sin(x),0,1);
+      if(x>=1){try{a.pause();a.currentTime=0;}catch(y){}st.cur=1-st.cur;st.xf=0;}
+    }else{a.volume=clampNum(v,0,1);b.volume=0;}
+    st.raf=requestAnimationFrame(tick);
+  }
+  playEl(list[0]);tick();
+}
+function engineLoop(){
+  if(!S.engine||!soundOn||!SReady||ENG)return;
+  var list=SND.files.engine_loop;if(!list||!list.length)return;
+  var file=list[0],dur=1200;
+  if(SMode==="webaudio"){
+    var buf=SBuffers[file];if(!buf)return;
+    try{
+      var s=AC.createBufferSource();s.buffer=buf;s.loop=true;
+      var lb=loopBounds(buf);s.loopStart=lb[0];s.loopEnd=lb[1];
+      var g=AC.createGain();s.connect(g);g.connect(SBuses.engine);
+      var t0=AC.currentTime+0.03;
+      g.gain.cancelScheduledValues(t0);
+      g.gain.setValueAtTime(0,t0);
+      g.gain.linearRampToValueAtTime(1,t0+dur/1000);
+      s.start(t0,lb[0]);
+      ENG={src:s,gain:g};
+    }catch(x){}
+  }else{
+    engineHtml(file,dur);
+  }
+}
+function engineIgnite(){
+  if(S.engine)return;
+  S.engine=true;
+  sfx("engine_start");
+  if(engTimer)clearTimeout(engTimer);
+  engTimer=setTimeout(function(){engTimer=null;engineLoop();},1000);
+}
+function engineStop(fadeMs){
+  if(engTimer){clearTimeout(engTimer);engTimer=null;}
+  var e=ENG;if(!e)return;ENG=null;
+  var ms=Math.max(60,fadeMs==null?300:fadeMs);
+  if(e.src){
+    try{
+      e.gain.gain.cancelScheduledValues(AC.currentTime);
+      e.gain.gain.setValueAtTime(e.gain.gain.value,AC.currentTime);
+      e.gain.gain.linearRampToValueAtTime(0,AC.currentTime+ms/1000);
+      e.src.onended=function(){try{e.src.disconnect();e.gain.disconnect();}catch(x){}};
+      e.src.stop(AC.currentTime+ms/1000+0.03);
+    }catch(x){try{e.src.stop();}catch(y){}}
+  }else if(e.els){
+    e.dead=true;
+    if(e.raf)cancelAnimationFrame(e.raf);
+    var list=e.els,v0=list.map(function(a){return a.volume;}),t0=performance.now();
+    (function step(){
+      var k=Math.min(1,(performance.now()-t0)/ms),s=k*k*(3-2*k);
+      list.forEach(function(a,i){a.volume=clampNum(v0[i]*(1-s),0,1);});
+      if(k<1)requestAnimationFrame(step);
+      else list.forEach(function(a){try{a.pause();a.removeAttribute("src");a.load();}catch(x){}});
+    })();
+  }
 }
 function stopAmbience(fadeMs){
   var a=SAmb;if(!a)return;
@@ -1157,10 +1278,22 @@ function setSoundOn(v){
     soundInit();applyVolumes();
     if(AC&&AC.state==="suspended"&&AC.resume)AC.resume();
     if(SReady)startSceneAudio();
-  }else{applyVolumes();stopAmbience(200);}
+  }else{applyVolumes();stopAmbience(200);engineStop(200);}
   syncSoundBtn();syncMixer();
 }
 soundBtn.addEventListener("click",function(){setSoundOn(!soundOn);});
+/* the context is built inside the first real gesture, never at load — Chrome
+   allows it immediately and logs nothing */
+var audioArmed=false;
+function armAudio(){
+  if(audioArmed)return;audioArmed=true;
+  document.removeEventListener("pointerdown",armAudio,true);
+  document.removeEventListener("keydown",armAudio,true);
+  if(soundOn)soundInit();
+  if(AC&&AC.state==="suspended"&&AC.resume)AC.resume();
+}
+document.addEventListener("pointerdown",armAudio,true);
+document.addEventListener("keydown",armAudio,true);
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){
     if(AC&&AC.state==="running"&&AC.suspend)AC.suspend();
@@ -1168,9 +1301,14 @@ document.addEventListener("visibilitychange",function(){
       if(SAmb.xf){SAmb.cur=1-SAmb.cur;SAmb.xf=0;}
       SAmb.els.forEach(function(el){try{el.pause();}catch(e){}});
     }
+    if(ENG&&ENG.els){
+      if(ENG.xf){ENG.cur=1-ENG.cur;ENG.xf=0;}
+      ENG.els.forEach(function(el){try{el.pause();}catch(e){}});
+    }
   }else{
     if(soundOn&&AC&&AC.state==="suspended"&&AC.resume)AC.resume();
     if(soundOn&&SAmb&&SAmb.els){var p=SAmb.els[SAmb.cur].play();if(p&&p.catch)p.catch(function(){});}
+    if(soundOn&&ENG&&ENG.els){var q=ENG.els[ENG.cur].play();if(q&&q.catch)q.catch(function(){});}
   }
 });
 
@@ -1461,21 +1599,32 @@ function clampAll(){
 function showFb(key){Object.keys(fb).forEach(function(k){fb[k].hidden=(k!==key);});}
 function hideFb(){Object.keys(fb).forEach(function(k){fb[k].hidden=true;});}
 function applyBg(){
-  var name=S.scene,src=BG[name];
-  document.body.classList.toggle("scene-white",name==="white_light");
+  var name=S.scene,src=BG[name]?assetURL(BG[name]):null;
+  engineSceneGate();
   syncWidgetVisibility();
-  openHit.classList.toggle("on",name==="opening");
-  sz.classList.toggle("hide",name==="white_light");
-  if(name==="white_light"){az.classList.remove("show");topScrim.classList.remove("show");setObjective("");}
-  if(!src){bgPhoto.classList.remove("on");bgPhoto.removeAttribute("src");showFb(FB_FOR[name]||"driver");return;}
+  openHit.classList.toggle("on",name==="opening"&&!ledgerMode);
+  sz.classList.toggle("hide",name==="opening");
+  if(name==="opening"){
+    az.classList.remove("show");topScrim.classList.remove("show");setObjective("");
+    if(ledgerMode)clickHint.classList.remove("show");
+  }
+  if(!src){
+    bgPhoto.classList.remove("on");bgPhoto.removeAttribute("src");
+    showFb(FB_FOR[name]||"driver");bgPaint=Promise.resolve();return;
+  }
   var triedAlt=false;
-  bgPhoto.onload=function(){bgPhoto.classList.add("on");hideFb();};
-  bgPhoto.onerror=function(){
-    if(!triedAlt&&BG_ALT[name]){triedAlt=true;bgPhoto.src=BG_ALT[name];return;}
-    bgPhoto.classList.remove("on");showFb(FB_FOR[name]||"driver");
-  };
-  bgPhoto.src=src;
-  if(bgPhoto.complete&&bgPhoto.naturalWidth>0){bgPhoto.classList.add("on");hideFb();}
+  bgPaint=new Promise(function(res){
+    var done=false;
+    var fin=function(){if(done)return;done=true;res();};
+    var paint=function(){bgPhoto.classList.add("on");hideFb();fin();};
+    bgPhoto.onload=paint;
+    bgPhoto.onerror=function(){
+      if(!triedAlt&&BG_ALT[name]){triedAlt=true;bgPhoto.src=assetURL(BG_ALT[name]);return;}
+      bgPhoto.classList.remove("on");showFb(FB_FOR[name]||"driver");fin();
+    };
+    bgPhoto.src=src;
+    if(bgPhoto.complete&&bgPhoto.naturalWidth>0)paint();
+  });
 }
 
 var lastHint="",lastWarn=false,msgOverride=null,msgTimer=null;
@@ -1554,7 +1703,7 @@ function affinityBadge(id){
   if(m.type==="AC"||!m.acs||!m.acs.length)return "";
   return '<span class="cacs">'+m.acs.map(function(a){
     var A=CARDS[a],nm=esc(cardName(a));
-    return '<b title="'+nm+'"><img src="'+A.icon+'" alt="'+nm+'" '+
+        return '<b title="'+nm+'"><img src="'+assetURL(A.icon)+'" alt="'+nm+'" '+
       'onerror="this.parentNode.innerHTML=\'<i>'+A.key+'</i>\'"></b>';
   }).join("")+'</span>';
 }
@@ -1562,7 +1711,7 @@ function makeCard(id){
   var m=CARDS[id],el=document.createElement("div");
   el.className="card "+m.type.toLowerCase();el.setAttribute("data-id",id);el.draggable=false;
   var q=cardQuote(id);
-  el.innerHTML=(m.type==="AC"&&m.icon?'<img class="cwm" src="'+m.icon+'" alt="" onerror="this.remove()">':'')+
+    el.innerHTML=(m.type==="AC"&&m.icon?'<img class="cwm" src="'+assetURL(m.icon)+'" alt="" onerror="this.remove()">':'')+
     affinityBadge(id)+
     '<span class="cbody"><span class="cname">'+nameLines(id)+'</span></span>'+
     (q?'<span class="cquote">'+esc(q)+'</span>':'');
@@ -1574,7 +1723,7 @@ function makeCard(id){
 }
 function setFaceDown(el,id){
   var b=document.createElement("img");
-  b.className="cback";b.src="assets/image/card_back.png";b.alt="";
+    b.className="cback";b.src=assetURL("assets/image/card_back.png");b.alt="";
   b.addEventListener("error",function(){forceFaceUp(id);});
   el.appendChild(b);el.classList.add("facedown");
 }
@@ -1674,8 +1823,7 @@ function startTravel(id,first,after){
   var last=el.getBoundingClientRect();
   var dist=Math.hypot(last.left-first.left,last.top-first.top);
   if(!canAnimate(el)||dist<2){placeInDom(id);if(S.loc[id]==="sz")separateOnLanding(id);if(after)after();return;}
-  sfx("slide",clampNum(dist/420,.35,1));
-  var rot0=parseFloat((/rotate\((-?[\d.]+)deg\)/.exec(el.style.transform||"")||[0,"0"])[1])||0;
+    var rot0=parseFloat((/rotate\((-?[\d.]+)deg\)/.exec(el.style.transform||"")||[0,"0"])[1])||0;
   travelLayer.appendChild(el);
   el.classList.remove("in-slot");el.classList.add("traveling");
   var fx=first.left-ST.left,fy=first.top-ST.top,lx=last.left-ST.left,ly=last.top-ST.top;
@@ -2012,29 +2160,68 @@ function midSceneReset(keep){
   relayout();
   renderSlots();
 }
-var UI_FADE=1000;
-function revealUI(after){
-  var d=motionOn?UI_FADE:40,list=[az,topScrim];
+var UI_CUT=220;   // fast UI fade, out before a cut scene and back in after it
+var CYCLE=1,CYCLE_HOLD=2000,CYCLE_FADE=380;
+/* opening state 2 after the closing clip: the ledger owns the screen and the
+   click layer stays dead until CLICK TO CONTINUE lands */
+var ledgerMode=false;
+/* PCs earned this run, handed to the next cycle together with RADIO, MAP and DRIVE */
+var cycleCarry=null;
+function pad2(n){return (n<10?"0":"")+n;}
+function uiOut(after){
+  var d=motionOn?UI_CUT:0,list=[az,topScrim,objective,hint];
   list.forEach(function(e){e.style.transitionDuration=(d/1000)+"s";});
-  az.classList.add("show");topScrim.classList.add("show");
+  sz.style.transition="opacity "+(d/1000)+"s ease";
+  list.forEach(function(e){e.classList.remove("show");});
+  sz.style.opacity="0";
   setTimeout(function(){
     list.forEach(function(e){e.style.transitionDuration="";});
+    sz.style.transition="";
     if(after)after();
-  },d);
+  },d+20);
 }
-function enterLocation(cfg,postCut){
+function uiIn(after){
+  var d=motionOn?UI_CUT:0,zone=S.scene!=="opening",list=[az,topScrim];
+  list.forEach(function(e){e.style.transitionDuration=(d/1000)+"s";});
+  sz.style.transition="opacity "+(d/1000)+"s ease";
+  if(zone)list.forEach(function(e){e.classList.add("show");});
+  sz.style.opacity="";
+  if(zone&&objective.textContent)objective.classList.add("show");
+  renderMessage();
+  setTimeout(function(){
+    list.forEach(function(e){e.style.transitionDuration="";});
+    sz.style.transition="";
+    if(after)after();
+  },d+20);
+}
+/* driver arrival beat: cycle stamp reads alone on the plate, then the UI comes up */
+function cycleStamp(after){
+  var el=$("cycleStamp");
+  if(!el){if(after)after();return;}
+  var d=motionOn?CYCLE_FADE:0,scene=S.scene;
+  el.textContent=nbsp(T("ui_cycle_count")+"  "+pad2(CYCLE));
+  el.style.transitionDuration=(d/1000)+"s";
+  el.classList.add("show");
+  setTimeout(function(){
+    el.classList.remove("show");
+    setTimeout(function(){
+      el.style.transitionDuration="";
+      if(S.scene===scene&&after)after();
+    },d+20);
+  },d+CYCLE_HOLD);
+}
+function arriveUI(after,stamp){
+  if(stamp)cycleStamp(after);else after();
+}
+function enterLocation(cfg){
   whCache={};computeCardFont();
   var ob=cfg.obj?T(cfg.obj):cfg.objective,
       mg=cfg.msgKey?T(cfg.msgKey):cfg.msg;
-  var body=function(){
-    (cfg.cards||[]).forEach(function(id,i){setTimeout(function(){spawn(id,true);},i*D(500));});
-    if(ob)setObjective(ob);
-    if(mg)pushMessage(mg,cfg.kind||"gold",3000);
-    renderSlots();
-  };
-  if(postCut){revealUI(body);return;}
-  az.classList.add("show");topScrim.classList.add("show");
-  body();
+  if(S.scene!=="opening"){az.classList.add("show");topScrim.classList.add("show");}
+  (cfg.cards||[]).forEach(function(id,i){setTimeout(function(){spawn(id,true);},i*D(500));});
+  if(ob)setObjective(ob);
+  if(mg)pushMessage(mg,cfg.kind||"gold",3000);
+  renderSlots();
 }
 
 function execute(r){
@@ -2067,26 +2254,22 @@ function execute(r){
     var walk=EXPLORE_SCENE[subj];
     if(walk){
       S.busy=true;
-      var land=function(){
-        if(walk.cut){
-          enterLocation(walk,true);
-          revealUI(function(){spawnFresh();announce();S.busy=false;});
-        }else{
+      if(walk.cut){
+        bgReady(walk.scene);
+        playCutscene({src:walk.cut,to:walk.scene},function(){
+          enterLocation(walk);
+          spawnFresh();announce();
+          S.busy=false;
+        },function(){
+          midSceneReset(walk.keep);
+          showScene(walk.scene);
+        });
+      }else{
+        transition(walk.scene,function(){
           S.busy=false;
           enterLocation(walk);
           spawnFresh();announce();
-        }
-      };
-      if(walk.cut){
-        playCutscene({src:walk.cut,hard:true,waitFor:walk.scene},land,function(){
-          midSceneReset(walk.keep);
-          showScene(walk.scene);
-          fadeEl.style.transitionDuration="0s";
-          fadeEl.classList.remove("out");fadeEl.classList.add("in");
-          fadeEl.style.transitionDuration="";
-        });
-      }else{
-        transition(walk.scene,land,null,function(){midSceneReset(walk.keep);});
+        },null,function(){midSceneReset(walk.keep);});
       }
       return;
     }
@@ -2104,6 +2287,7 @@ function execute(r){
     var rec=findRecipe(occupant("sc0"),occupant("sc1"));
     spawn(rec.out,true);
     if(rec.out==="DRIVE"){
+      engineIgnite();
       pushMessage(T("msg_engine"),"gold",3200);
       setObjective(T("obj_to_station"));
     }else if(rec.out==="RECEIPT"){
@@ -2119,7 +2303,7 @@ function execute(r){
     msgOverride=null;clearTimeout(msgTimer);renderMessage();
     if(dest.end)stopAmbience(SCENE_FADE*.5);
     else if(dest.amb)ambience(dest.amb,2200);
-    if(dest.cut){fadeToCutscene(dest);return;}
+        if(dest.cut){cutToScene(dest);return;}
     transition(dest.scene,function(){
       S.busy=false;
       if(dest.end){renderMessage();showEndCard();}
@@ -2134,7 +2318,6 @@ function execute(r){
 function showScene(name){S.scene=name;applyBg();if(name!=="opening")clickHint.classList.remove("show");syncDebugBadge();}
 var SCENE_FADE=3000;
 function transition(to,done,ms,mid){
-  sfx("fade");
   var total=ms||SCENE_FADE,
       outMs=motionOn?total*.5:30,inMs=motionOn?total*.5:40;
   fadeEl.style.transitionDuration=(outMs/1000)+"s";
@@ -2151,61 +2334,63 @@ function transition(to,done,ms,mid){
   },outMs);
 }
 var CUT_FADE=800;
+/* 1 UI out fast → 2 hard cut to video → 3 play (plate dropped to black behind
+   it, only when the scene changes) → 4 hard cut to the scene plate → 5 UI in
+   fast → 6 done() spawns. No opacity transition on the video at either end. */
 function playCutscene(cfg,done,atEnd){
-  var v=cutVideo,finished=false,fade=motionOn?CUT_FADE:40,out=cfg.hard?0:fade;
+  var v=cutVideo,finished=false,from=S.scene,
+      changes=!!(cfg.to&&cfg.to!==from);
+  function wipe(){
+    if(!changes)return;
+    bgPhoto.classList.remove("on");hideFb();stage.classList.add("cut");
+  }
   function finish(){
     if(finished)return;finished=true;
-    v.onended=null;v.onerror=null;
+    v.onended=null;v.onerror=null;v.onplaying=null;
     if(atEnd)atEnd();
-    duckAmbience(1,CUT_FADE);
-    var reveal=function(){
-      if(cfg.hard){
-        requestAnimationFrame(function(){
-          cutscene.style.transition="none";
-          cutscene.classList.remove("show");
-          void cutscene.offsetWidth;
-          cutscene.style.transition="";
-        });
-      }else{
-        cutscene.classList.remove("show");
-      }
-      setTimeout(function(){
-        try{v.pause();v.removeAttribute("src");v.load();}catch(e){}
-        if(done)done();
-      },out);
-    };
-    if(cfg.waitFor)whenReady(cfg.waitFor,reveal);else reveal();
-  }
-  cutscene.classList.add("show");
-  duckAmbience(0,CUT_FADE);
-  v.src=cfg.src;
-  v.muted=!soundOn;
-  v.volume=clampNum(SND.master,0,1);
-  v.onended=finish;v.onerror=finish;
-  setTimeout(function(){
-    var p=v.play();
-    if(p&&p.catch)p.catch(function(){finish();});
-  },fade);
-}
-function fadeToCutscene(dest){
-  var outMs=motionOn?SCENE_FADE*.5:30;
-  sfx("fade");
-  fadeEl.style.transitionDuration=(outMs/1000)+"s";
-  fadeEl.classList.remove("in");fadeEl.classList.add("out");
-  setTimeout(function(){
-    midSceneReset();
-    showScene(dest.scene);
-    az.classList.remove("show");topScrim.classList.remove("show");renderMessage();
-    playCutscene({src:dest.cut,waitFor:dest.scene},function(){
-      fadeEl.style.transitionDuration="";
-      S.busy=false;
-      if(dest.end)showEndCard();else enterLocation(dest);
-    },function(){
-      fadeEl.style.transitionDuration="0s";
-      fadeEl.classList.remove("out");fadeEl.classList.add("in");
-      if(dest.end)music("main",2200);
+    if(!changes)applyBg();
+    duckAmbience(1,200);
+    whenReady(S.scene,function(){
+      stage.classList.remove("cut");
+      cutscene.style.transition="none";
+      cutscene.classList.remove("show");
+      void cutscene.offsetWidth;
+      cutscene.style.transition="";
+      try{v.pause();v.removeAttribute("src");v.load();}catch(e){}
+      var bringUI=function(){uiIn(function(){if(done)done();});};
+      /* only the opening→driver arrival announces the cycle and starts the bed;
+         every other clip just ducks the ambience down and back up */
+      if(changes&&from==="opening"&&S.scene==="driver"){startSceneAudio();cycleStamp(bringUI);}
+      else bringUI();
     });
-  },outMs);
+  }
+  uiOut(function(){
+    cutscene.style.transition="none";
+    cutscene.classList.add("show");
+    void cutscene.offsetWidth;
+    cutscene.style.transition="";
+    duckAmbience(0,160);
+    v.src=assetURL(cfg.src);
+    v.muted=!soundOn;
+    v.volume=clampNum(SND.master,0,1);
+    v.onended=finish;v.onerror=finish;
+    v.onplaying=function(){v.onplaying=null;wipe();};
+    var p=v.play();
+    if(p&&p.then)p.then(wipe,function(){finish();});
+  });
+}
+function cutToScene(dest){
+  bgReady(dest.scene);
+  playCutscene({src:dest.cut,to:dest.scene},function(){
+    S.busy=false;
+    if(dest.end){renderMessage();showEndCard();}
+    else enterLocation(dest);
+  },function(){
+    midSceneReset();
+    if(dest.end){ledgerMode=true;openPhase="ready";titleScreen.classList.add("hide");}
+    showScene(dest.scene);
+    if(dest.end)music("main",2200);
+  });
 }
 var OPEN_CUT="assets/cut_scene/first_scene.mp4";
 function enterScene2(){
@@ -2213,26 +2398,33 @@ function enterScene2(){
   S.busy=true;clickHint.classList.remove("show");
   stopAmbience(900);
   bgReady("driver");   /* fetch+decode during the clip, not after it */
-  playCutscene({src:OPEN_CUT,hard:true,waitFor:"driver"},function(){
-    ambience("amb",1400);
-    revealUI(function(){
-      whCache={};computeCardFont();
+  playCutscene({src:OPEN_CUT,to:"driver"},function(){
+    whCache={};computeCardFont();
+    if(cycleCarry){
+      spawn("EXPLORE",false);spawn("APPLY",false);spawn("DRIVE",false);
+      spawn("RADIO",true);spawn("MAP",true);
+      cycleCarry.forEach(function(id){spawn(id,true);});
+      cycleCarry=null;
+      setObjective(T("obj_carry_on"));
+    }else{
       spawn("EXPLORE",false);spawn("APPLY",false);spawn("DASHBOARD",true);
-      setObjective(T("obj_explore_dashboard"));renderSlots();
-      S.busy=false;
-    });
+      setObjective(T("obj_explore_dashboard"));
+    }
+    renderSlots();
+    S.busy=false;
   },function(){
     showScene("driver");
-    fadeEl.style.transitionDuration="0s";
-    fadeEl.classList.remove("out");fadeEl.classList.add("in");
-    fadeEl.style.transitionDuration="";
   });
 }
 var OPEN_REVEAL=3000;
 var openPhase="title",openTimer=null;
 function beginOpening(){
   openPhase="reveal";
-  if(soundOn){soundInit();startSceneAudio();}
+  if(soundOn){
+    soundInit();
+    if(AC&&AC.state==="suspended"&&AC.resume)AC.resume();
+    startSceneAudio();
+  }
   titleScreen.classList.add("hide");
   clearTimeout(openTimer);
   openTimer=setTimeout(function(){
@@ -2242,13 +2434,33 @@ function beginOpening(){
 }
 function openingAdvance(){
   if(S.busy||!textReady)return;
-  if(S.scene==="white_light"){restart(true,true);return;}
   if(S.scene!=="opening")return;
+  if(ledgerMode){continueCycle();return;}
   if(openPhase==="title"){beginOpening();return;}
   if(openPhase==="ready")enterScene2();
 }
+/* CONTINUE wipes the table, keeps the theme running, and drives straight back in */
+function continueCycle(){
+  if(S.busy)return;
+  S.busy=true;
+  ledgerMode=false;
+  cycleCarry=PC_IDS.filter(function(id){return S.discovered[id];});
+  var wasRunning=S.engine;
+  hideEndCard();
+  if(drag){var d=drag;drag=null;detachDrag();clearHighlights();d.el.classList.remove("dragging");d.el.style.transform="";}
+  stopInertia(null);finishTravels();travels.length=0;
+  Object.keys(els).forEach(function(id){forceFaceUp(id);els[id].remove();});els={};
+  dragLayer.innerHTML="";travelLayer.innerHTML="";midSlots.innerHTML="";builtKeys=null;
+  S=freshState();anchorIdx=0;resetSpawnCursors();lastTap={id:null,t:0,consumed:false};
+  S.engine=wasRunning;
+  CYCLE++;
+  msgOverride=null;clearTimeout(msgTimer);lastHint="";renderMessage();
+  renderSlots();
+  S.busy=false;
+  enterScene2();
+}
 var PC_IDS=Object.keys(CARDS).filter(function(id){return CARDS[id].type==="PC";});
-var END_L1=1000,END_TY=1000,END_HOLD1=1000,END_L23=2000,END_STEP=300,END_SETTLE=620,END_HOLD2=1000;
+var END_L1=1000,END_HOLD1=1000,END_L23=2000,END_STEP=300,END_SETTLE=620,END_HOLD2=1000;
 var endTimers=[];
 function endClear(){endTimers.forEach(clearTimeout);endTimers=[];}
 function endAfter(ms,fn){endTimers.push(setTimeout(fn,ms));}
@@ -2285,36 +2497,34 @@ function endDrop(slot,id){
 function hideEndCard(){
   endClear();
   tbc.classList.remove("show");
-  ["ecLine1","ecThanks","ecLine2","ecRow","ecGo"].forEach(function(i){var e=$(i);if(e)e.classList.remove("show");});
+  ["ecLine1","ecLine2","ecRow","ecGo"].forEach(function(i){var e=$(i);if(e)e.classList.remove("show");});
   var row=$("ecRow");
   if(row)row.querySelectorAll(".ec-slot").forEach(function(s){
     s.classList.remove("filled");
     var c=s.querySelector(".ec-card");if(c)c.remove();
   });
-  if(S.scene==="white_light")openHit.classList.remove("on");
+  if(S.scene==="opening")openHit.classList.remove("on");
 }
 function showEndCard(){
   hideEndCard();
   endBuildRow();
   applyI18n();
+  $("ecLine1").textContent=nbsp(T("ui_cycle_count")+"  "+pad2(CYCLE)+"  "+T("ui_done"));
   tbc.classList.add("show");
   $("ecLine1").classList.add("show");
   endAfter(END_L1+END_HOLD1,function(){
-    $("ecThanks").classList.add("show");
-    endAfter(END_TY+END_HOLD1,function(){
-      $("ecLine2").classList.add("show");
-      $("ecRow").classList.add("show");
-      endAfter(END_L23,function(){
-        var row=$("ecRow"),slots=row?row.querySelectorAll(".ec-slot"):[],
-            got=PC_IDS.filter(function(id){return S.discovered[id];});
-        got.forEach(function(id,i){
-          endAfter(i*END_STEP,function(){endDrop(slots[PC_IDS.indexOf(id)],id);});
-        });
-        var span=got.length?(got.length-1)*END_STEP+END_SETTLE:0;
-        endAfter(span+END_HOLD2,function(){
-          $("ecGo").classList.add("show");
-          if(S.scene==="white_light")openHit.classList.add("on");
-        });
+    $("ecLine2").classList.add("show");
+    $("ecRow").classList.add("show");
+    endAfter(END_L23,function(){
+      var row=$("ecRow"),slots=row?row.querySelectorAll(".ec-slot"):[],
+          got=PC_IDS.filter(function(id){return S.discovered[id];});
+      got.forEach(function(id,i){
+        endAfter(i*END_STEP,function(){endDrop(slots[PC_IDS.indexOf(id)],id);});
+      });
+      var span=got.length?(got.length-1)*END_STEP+END_SETTLE:0;
+      endAfter(span+END_HOLD2,function(){
+        $("ecGo").classList.add("show");
+        if(S.scene==="opening"&&ledgerMode)openHit.classList.add("on");
       });
     });
   });
@@ -2327,10 +2537,14 @@ function restart(keepAudio,stateTwo){
   if(drag){var d=drag;drag=null;detachDrag();clearHighlights();d.el.classList.remove("dragging");d.el.style.transform="";}
   stopInertia(null);finishTravels();travels.length=0;
   if(!keepAudio)stopAmbience(300);
+  engineStop(300);
   S.busy=true;
   az.classList.remove("show");topScrim.classList.remove("show");
   setObjective("");msgOverride=null;clearTimeout(msgTimer);lastHint="";renderMessage();
   clickHint.classList.remove("show");hideEndCard();
+  var cs=$("cycleStamp");if(cs)cs.classList.remove("show");
+  ledgerMode=false;
+  CYCLE++;
   var rOut=motionOn?SCENE_FADE*.5:30,rIn=motionOn?SCENE_FADE*.5:40;
   fadeEl.style.transitionDuration=(rOut/1000)+"s";
   fadeEl.classList.remove("in");fadeEl.classList.add("out");
@@ -2378,6 +2592,9 @@ document.addEventListener("keydown",function(e){
 });
 
 /* ---------- boot ---------- */
+document.querySelectorAll('img[src^="assets/"]').forEach(function(im){
+  im.src=assetURL(im.getAttribute("src"));
+});
 fitStage();
 applyMotionState();syncSoundBtn();syncMixer();applyVolumes();
 computeCardFont();applyBg();renderSlots();
@@ -2388,7 +2605,6 @@ computeCardFont();applyBg();renderSlots();
     Object.keys(BG).forEach(function(k){if(k!=="opening")bgReady(k);});
   });
 })();
-if(soundOn)soundInit();
 loadLang(LANG);
 })();
 </script>
