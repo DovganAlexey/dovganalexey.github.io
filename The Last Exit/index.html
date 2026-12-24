@@ -639,6 +639,41 @@ var BG_ALT={driver:"assets/background/driver.png"};
 var FB_FOR={opening:"opening",driver:"driver",station:"station",station_interior:"station",
             fallen_tree:"driver",tree_initials:"driver",white_light:"driver"};
 
+/* one promise per plate: downloaded AND decoded. Resolves on error too, so a
+   missing file degrades to the SVG fallback instead of stranding the scene. */
+var bgLoad={};
+function bgReady(name){
+  if(bgLoad[name])return bgLoad[name];
+  var src=BG[name];
+  if(!src){bgLoad[name]=Promise.resolve();return bgLoad[name];}
+  bgLoad[name]=new Promise(function(res){
+    var settled=false;
+    var finish=function(){if(settled)return;settled=true;res();};
+    var decoded=function(im){if(im.decode)im.decode().then(finish,finish);else finish();};
+    var im=new Image();
+    im.onload=function(){decoded(im);};
+    im.onerror=function(){
+      if(BG_ALT[name]){
+        var alt=new Image();
+        alt.onload=function(){decoded(alt);};
+        alt.onerror=finish;
+        alt.src=BG_ALT[name];
+        return;
+      }
+      finish();
+    };
+    im.src=src;
+  });
+  return bgLoad[name];
+}
+/* never wait forever on a stalled request */
+function whenReady(name,cb){
+  var fired=false;
+  var go=function(){if(fired)return;fired=true;cb();};
+  bgReady(name).then(go);
+  setTimeout(go,8000);
+}
+
 var CARD_SCALE=1.2;
 var AK=1/3;
 var TRAVEL_SPEED=4000;
@@ -2043,7 +2078,7 @@ function execute(r){
         }
       };
       if(walk.cut){
-        playCutscene({src:walk.cut,hard:true},land,function(){
+        playCutscene({src:walk.cut,hard:true,waitFor:walk.scene},land,function(){
           midSceneReset(walk.keep);
           showScene(walk.scene);
           fadeEl.style.transitionDuration="0s";
@@ -2107,10 +2142,12 @@ function transition(to,done,ms,mid){
   setTimeout(function(){
     showScene(to);
     if(mid)mid();
-    fadeEl.classList.remove("out");void fadeEl.offsetWidth;
-    fadeEl.style.transitionDuration=(inMs/1000)+"s";
-    fadeEl.classList.add("in");
-    setTimeout(function(){fadeEl.style.transitionDuration="";if(done)done();},inMs);
+    whenReady(to,function(){
+      fadeEl.classList.remove("out");void fadeEl.offsetWidth;
+      fadeEl.style.transitionDuration=(inMs/1000)+"s";
+      fadeEl.classList.add("in");
+      setTimeout(function(){fadeEl.style.transitionDuration="";if(done)done();},inMs);
+    });
   },outMs);
 }
 var CUT_FADE=800;
@@ -2120,21 +2157,24 @@ function playCutscene(cfg,done,atEnd){
     if(finished)return;finished=true;
     v.onended=null;v.onerror=null;
     if(atEnd)atEnd();
-    if(cfg.hard){
-      requestAnimationFrame(function(){
-        cutscene.style.transition="none";
-        cutscene.classList.remove("show");
-        void cutscene.offsetWidth;
-        cutscene.style.transition="";
-      });
-    }else{
-      cutscene.classList.remove("show");
-    }
     duckAmbience(1,CUT_FADE);
-    setTimeout(function(){
-      try{v.pause();v.removeAttribute("src");v.load();}catch(e){}
-      if(done)done();
-    },out);
+    var reveal=function(){
+      if(cfg.hard){
+        requestAnimationFrame(function(){
+          cutscene.style.transition="none";
+          cutscene.classList.remove("show");
+          void cutscene.offsetWidth;
+          cutscene.style.transition="";
+        });
+      }else{
+        cutscene.classList.remove("show");
+      }
+      setTimeout(function(){
+        try{v.pause();v.removeAttribute("src");v.load();}catch(e){}
+        if(done)done();
+      },out);
+    };
+    if(cfg.waitFor)whenReady(cfg.waitFor,reveal);else reveal();
   }
   cutscene.classList.add("show");
   duckAmbience(0,CUT_FADE);
@@ -2156,7 +2196,7 @@ function fadeToCutscene(dest){
     midSceneReset();
     showScene(dest.scene);
     az.classList.remove("show");topScrim.classList.remove("show");renderMessage();
-    playCutscene({src:dest.cut},function(){
+    playCutscene({src:dest.cut,waitFor:dest.scene},function(){
       fadeEl.style.transitionDuration="";
       S.busy=false;
       if(dest.end)showEndCard();else enterLocation(dest);
@@ -2172,7 +2212,7 @@ function enterScene2(){
   if(S.scene!=="opening"||S.busy)return;
   S.busy=true;clickHint.classList.remove("show");
   stopAmbience(900);
-  playCutscene({src:OPEN_CUT,hard:true},function(){
+  playCutscene({src:OPEN_CUT,hard:true,waitFor:"driver"},function(){
     ambience("amb",1400);
     revealUI(function(){
       whCache={};computeCardFont();
@@ -2340,7 +2380,13 @@ document.addEventListener("keydown",function(e){
 fitStage();
 applyMotionState();syncSoundBtn();syncMixer();applyVolumes();
 computeCardFont();applyBg();renderSlots();
-(function(){Object.keys(BG).forEach(function(k){var p=new Image();p.src=BG[k];});})();
+/* opening plate first, then warm the rest — the title reveal must not queue
+   behind six images the player won't see for minutes */
+(function(){
+  bgReady("opening").then(function(){
+    Object.keys(BG).forEach(function(k){if(k!=="opening")bgReady(k);});
+  });
+})();
 if(soundOn)soundInit();
 loadLang(LANG);
 })();
