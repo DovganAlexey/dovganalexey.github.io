@@ -2212,6 +2212,7 @@ function enterScene2(){
   if(S.scene!=="opening"||S.busy)return;
   S.busy=true;clickHint.classList.remove("show");
   stopAmbience(900);
+  bgReady("driver");   /* fetch+decode during the clip, not after it */
   playCutscene({src:OPEN_CUT,hard:true,waitFor:"driver"},function(){
     ambience("amb",1400);
     revealUI(function(){
