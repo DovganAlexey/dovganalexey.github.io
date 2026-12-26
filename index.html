@@ -1801,11 +1801,43 @@ function forceFaceUp(id){
   var b=el.querySelector(".cback");if(b&&b.parentNode)b.parentNode.removeChild(b);
   el.classList.remove("facedown");
 }
+/* Scene level: how many BD actions deep a card sits from the moment the scene
+   opens. Each scene keeps the deepest level reached on the road to its permanent
+   card; if that card is still unclaimed, the next visit deals that level straight
+   onto the felt instead of making the player walk the approach again. */
+var SCENE_CHAIN={
+  driver:{pc:"MEDICAL_MESSAGE",path:[["DASHBOARD"],["START_SWITCH","RADIO","GLOVE_BOX","SUN_SHIELD"]]},
+  station:{pc:"DRY_PUMPS",path:[["PUMPS"]]},
+  station_interior:{pc:"RECEIPT",path:[["COUNTER"],["BRASS_KEYS","REGISTER","OLD_MAP"]]},
+  fallen_tree:{pc:"INITIALS",path:[["FALLEN_TREE"]]}
+};
+var SCENE_SL={};
+function noteSL(id){
+  for(var sc in SCENE_CHAIN){
+    var p=SCENE_CHAIN[sc].path;
+    for(var i=0;i<p.length;i++){
+      if(p[i].indexOf(id)!==-1&&(SCENE_SL[sc]||0)<i)SCENE_SL[sc]=i;
+    }
+  }
+}
+function sceneResume(){
+  var ch=SCENE_CHAIN[S.scene];
+  if(!ch||S.discovered[ch.pc])return [];
+  var lvl=Math.min(SCENE_SL[S.scene]||0,ch.path.length-1);
+  return ch.path[lvl].filter(function(id){return !S.discovered[id];});
+}
+function chainCard(id){
+  var ch=SCENE_CHAIN[S.scene];
+  if(!ch)return false;
+  for(var i=0;i<ch.path.length;i++)if(ch.path[i].indexOf(id)!==-1)return true;
+  return false;
+}
 function spawn(id,withFly){
   if(S.discovered[id])return;
   var gate=CARDS[id]&&CARDS[id].gatePC;
   if(gate&&S.discovered[gate])return;
   S.discovered[id]=true;S.loc[id]="sz";
+  noteSL(id);
   var el=makeCard(id),p=spawnPos(id);S.pos[id]=p;
   if(SPAWN.faceDown&&CARDS[id].type!=="AC"){
     setFaceDown(el,id);
@@ -2261,17 +2293,21 @@ function enterLocation(cfg){
   var ob=cfg.obj?T(cfg.obj):cfg.objective,
       mg=cfg.msgKey?T(cfg.msgKey):cfg.msg;
   if(S.scene!=="opening"){az.classList.add("show");topScrim.classList.add("show");}
-  var list=(cfg.cards||[]).slice(),blocked=false;
-  Object.keys(CARDS).forEach(function(id){
-    if(CARDS[id].home===S.scene&&list.indexOf(id)===-1)list.push(id);
-  });
-  list.forEach(function(id){
-    var g=CARDS[id].gatePC;
-    if(g&&S.discovered[g])blocked=true;
-  });
-  if(blocked&&cfg.whenGated)cfg.whenGated.forEach(function(id){
-    if(list.indexOf(id)===-1)list.push(id);
-  });
+  var ch=SCENE_CHAIN[S.scene],claimed=ch&&S.discovered[ch.pc],list;
+  if(claimed){
+    list=(cfg.cards||[]).filter(function(id){
+      var g=CARDS[id].gatePC;
+      return !(g&&S.discovered[g]);
+    });
+    if(cfg.whenGated)cfg.whenGated.forEach(function(id){
+      if(list.indexOf(id)===-1)list.push(id);
+    });
+  }else{
+    list=(cfg.cards||[]).filter(function(id){return !chainCard(id);});
+    sceneResume().forEach(function(id){
+      if(list.indexOf(id)===-1)list.push(id);
+    });
+  }
   list.forEach(function(id,i){setTimeout(function(){spawn(id,true);},i*D(500));});
   if(ob)setObjective(ob);
   if(mg)pushMessage(mg,cfg.kind||"gold",3000);
