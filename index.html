@@ -82,7 +82,7 @@ body.scene-white #fogSvg{opacity:.25}
 #tbc .ec{opacity:0;text-shadow:0 0 2px rgba(0,0,0,.95),0 0 7px rgba(0,0,0,.85),0 2px 14px rgba(0,0,0,.7)}
 #tbc .ec.show{opacity:.94}
 #tbc .l1,#tbc .l2{font-size:calc(var(--u)*1.75);letter-spacing:.36em;font-weight:600}
-#ecLine1{transition:opacity 1s ease;transform:translateY(-70px)}
+#ecLine1,#ecThanks{transition:opacity 1s ease;transform:translateY(-70px)}
 #ecLine2,#ecRow{transition:opacity 2s ease;transform:translateY(-70px)}
 #ecGo{transition:opacity .8s ease;transform:translateY(210px)}
 #tbc .go{font-size:calc(var(--u)*1.5);letter-spacing:.3em;
@@ -783,23 +783,24 @@ var CARDS={
   DRIVE:{type:"AC",tk:"drive_ac",key:"D",icon:"assets/image/drive.png"},
   DASHBOARD:{type:"SC",tk:"dashboard_sc",acs:["EXPLORE"]},
   START_SWITCH:{type:"SC",tk:"start_switch_sc",acs:["APPLY"]},
-  RADIO:{type:"SC",tk:"radio_sc",acs:["EXPLORE"]},
+  RADIO:{type:"SC",tk:"radio_sc",acs:["EXPLORE"],keepUnexplored:true,
+         scenes:["driver","station","fallen_tree"]},
   GLOVE_BOX:{type:"SC",tk:"glove_box_sc",acs:["EXPLORE"]},
   SUN_SHIELD:{type:"SC",tk:"sun_shield_sc",acs:["EXPLORE"]},
   CAR_KEY:{type:"SC",tk:"car_key_sc",acs:["APPLY"]},
   MEDICAL_MESSAGE:{type:"PC",tk:"medical_message_pc",qk:"quote_medical",acs:[]},
   MAP:{type:"SC",tk:"map_sc",acs:["EXPLORE"]},
   GAS_STATION:{type:"DC",tk:"gas_station_dc",acs:["DRIVE"]},
-  PUMPS:{type:"SC",tk:"pumps_sc",acs:["EXPLORE"]},
-  DOOR:{type:"SC",tk:"door_sc",acs:["EXPLORE"]},
+  PUMPS:{type:"SC",tk:"pumps_sc",acs:["EXPLORE"],home:"station",gatePC:"DRY_PUMPS"},
+  DOOR:{type:"SC",tk:"door_sc",acs:["DRIVE"]},
   COUNTER:{type:"SC",tk:"counter_sc",acs:["EXPLORE"]},
   DRY_PUMPS:{type:"PC",tk:"dry_pumps_pc",qk:"quote_dry_pumps",acs:[]},
-  BRASS_KEYS:{type:"SC",tk:"brass_keys_sc",acs:["APPLY"]},
-  REGISTER:{type:"SC",tk:"register_sc",acs:["APPLY"]},
+  BRASS_KEYS:{type:"SC",tk:"brass_keys_sc",acs:["APPLY"],home:"station_interior",gatePC:"RECEIPT"},
+  REGISTER:{type:"SC",tk:"register_sc",acs:["APPLY"],home:"station_interior",gatePC:"RECEIPT"},
   RECEIPT:{type:"PC",tk:"receipt_pc",qk:"quote_receipt",acs:[]},
   OLD_MAP:{type:"SC",tk:"old_map_sc",acs:["EXPLORE"]},
   WOODS_ROAD:{type:"DC",tk:"woods_road_dc",acs:["DRIVE"]},
-  FALLEN_TREE:{type:"SC",tk:"fallen_tree_sc",acs:["EXPLORE"]},
+  FALLEN_TREE:{type:"SC",tk:"fallen_tree_sc",acs:["EXPLORE"],home:"fallen_tree",gatePC:"INITIALS"},
   INITIALS:{type:"PC",tk:"initials_pc",qk:"quote_initials",acs:[]},
   BACK_TO_CAR:{type:"DC",tk:"back_to_car_dc",acs:["DRIVE"]}
 };
@@ -807,16 +808,16 @@ var CARDS={
 var EXPLORE_RES={
   DASHBOARD:["START_SWITCH","RADIO","GLOVE_BOX","SUN_SHIELD"],
   SUN_SHIELD:["CAR_KEY"],RADIO:["MEDICAL_MESSAGE"],GLOVE_BOX:["MAP"],MAP:["GAS_STATION"],
-  PUMPS:["DRY_PUMPS"],DOOR:[],COUNTER:["BRASS_KEYS","REGISTER","OLD_MAP"],
+  PUMPS:["DRY_PUMPS"],COUNTER:["BRASS_KEYS","REGISTER","OLD_MAP"],
   OLD_MAP:["WOODS_ROAD"],FALLEN_TREE:["INITIALS","BACK_TO_CAR"]
 };
 var EXPLORE_SCENE={
-  DOOR:{scene:"station_interior",cards:["COUNTER"],keep:["PUMPS"],
-        obj:"obj_behind_counter",msgKey:"msg_inside",kind:"gold"},
   FALLEN_TREE:{scene:"tree_initials",cut:"assets/cut_scene/initials.mp4",
         obj:"obj_back_to_car",msgKey:"msg_initials_walk",kind:"gold"}
 };
 var CUTSCENES={RADIO:{src:"assets/cut_scene/radio.mp4"}};
+/* clips keyed by what a recipe produces — same-scene, the plate stays put */
+var APPLY_CUTS={RECEIPT:{src:"assets/cut_scene/receipt.mp4"}};
 var APPLY_RECIPES=[
   {need:["START_SWITCH","CAR_KEY"],out:"DRIVE"},
   {need:["BRASS_KEYS","REGISTER"],out:"RECEIPT"}
@@ -824,12 +825,14 @@ var APPLY_RECIPES=[
 var DRIVE_DEST={
   GAS_STATION:{scene:"station",cards:["PUMPS","DOOR"],obj:"obj_search_station",
                msgKey:"msg_station",kind:"gold",amb:"amb"},
-  WOODS_ROAD:{scene:"fallen_tree",cards:["FALLEN_TREE"],obj:"obj_road_blocked",
-              msgKey:"msg_fallen_tree",kind:"warn"},
+  DOOR:{scene:"station_interior",cards:["COUNTER"],keep:["PUMPS"],keepUnexplored:true,
+        obj:"obj_behind_counter",msgKey:"msg_inside",kind:"gold"},
+  WOODS_ROAD:{scene:"fallen_tree",cards:["FALLEN_TREE"],whenGated:["BACK_TO_CAR"],
+              obj:"obj_road_blocked",msgKey:"msg_fallen_tree",kind:"warn"},
   BACK_TO_CAR:{scene:"opening",end:true,cut:"assets/cut_scene/white_light.mp4"}
 };
 
-var S;function freshState(){return{scene:"opening",ac:null,loc:{},pos:{},discovered:{},driven:{},actions:0,busy:false,z:10,engine:false};}
+var S;function freshState(){return{scene:"opening",ac:null,loc:{},pos:{},discovered:{},explored:{},driven:{},actions:0,busy:false,z:10,engine:false};}
 S=freshState();var els={};
 
 var sz=$("sz"),az=$("az"),topScrim=$("topScrim"),dragLayer=$("dragLayer"),travelLayer=$("travelLayer"),
@@ -1598,6 +1601,20 @@ function clampAll(){
 
 function showFb(key){Object.keys(fb).forEach(function(k){fb[k].hidden=(k!==key);});}
 function hideFb(){Object.keys(fb).forEach(function(k){fb[k].hidden=true;});}
+/* a scene-limited card stays alive off-table where it does not belong, and
+   returns to the felt when the player is back in one of its scenes */
+function syncSceneCards(){
+  Object.keys(S.discovered).forEach(function(id){
+    var m=CARDS[id];if(!m||!m.scenes)return;
+    var loc=S.loc[id];
+    if(loc!=="sz"&&loc!=="stash")return;
+    var want=m.scenes.indexOf(S.scene)!==-1?"sz":"stash";
+    if(want===loc)return;
+    if(want==="stash")delete S.pos[id];
+    S.loc[id]=want;
+    placeInDom(id);
+  });
+}
 function applyBg(){
   var name=S.scene,src=BG[name]?assetURL(BG[name]):null;
   engineSceneGate();
@@ -1608,6 +1625,7 @@ function applyBg(){
     az.classList.remove("show");topScrim.classList.remove("show");setObjective("");
     if(ledgerMode)clickHint.classList.remove("show");
   }
+  syncSceneCards();
   if(!src){
     bgPhoto.classList.remove("on");bgPhoto.removeAttribute("src");
     showFb(FB_FOR[name]||"driver");bgPaint=Promise.resolve();return;
@@ -1682,7 +1700,10 @@ function computeCardFont(){
   var bw=pr.width/CARD_SCALE,bh=pr.height/CARD_SCALE;
   var aw=ar.width/CARD_SCALE,ah=ar.height/CARD_SCALE;
   var stdW=bw-6-10,stdH=bh-6-19-7,pcH=bh-6-19-25;
-  var acW=aw-6-14,acH=ah-6-14;
+  /* AC renders at 1.5x the base font, so measure it against the real box
+     divided by 1.5 — that way the base stays large for everyone else and
+     only shrinks when a localised AC name genuinely needs it */
+  var acW=(aw-8-16)/1.5,acH=(ah-9-16)/1.5;
   var best=99;
   Object.keys(CARDS).forEach(function(id){
     var m=CARDS[id],words=cardName(id).split(" "),maxW=0;
@@ -1782,6 +1803,8 @@ function forceFaceUp(id){
 }
 function spawn(id,withFly){
   if(S.discovered[id])return;
+  var gate=CARDS[id]&&CARDS[id].gatePC;
+  if(gate&&S.discovered[gate])return;
   S.discovered[id]=true;S.loc[id]="sz";
   var el=makeCard(id),p=spawnPos(id);S.pos[id]=p;
   if(SPAWN.faceDown&&CARDS[id].type!=="AC"){
@@ -1803,6 +1826,7 @@ function placeInDom(id){
   var loc=S.loc[id];
   if(loc==="drag"||isTraveling(id)||isGliding(id))return;
   el.classList.remove("dragging","gliding","traveling");
+  if(loc==="stash"){if(el.parentNode)el.parentNode.removeChild(el);return;}
   if(loc==="sz"){
     el.classList.remove("in-slot");
     el.style.position="";el.style.width="";el.style.height="";el.style.transform="";
@@ -1882,8 +1906,10 @@ function slotAcceptsCard(key,id){
   if(key==="ac")return m.type==="AC";
   if(!S.ac)return false;
   if(slotKeysFor(S.ac).indexOf(key)===-1)return false;
-  if(key==="dc"&&m.type!=="DC")return false;
-  if(key!=="dc"&&m.type==="DC")return false;
+  /* the destination slot also accepts a subject carrying the DRIVE verb, so
+     DOOR stays a steel SC card and still drives you through it */
+  if(key==="dc")return m.type==="DC"||(m.type==="SC"&&(m.acs||[]).indexOf("DRIVE")!==-1);
+  if(m.type==="DC")return false;
   return (m.acs||[]).indexOf(S.ac)!==-1;
 }
 function occupant(key){for(var id in S.loc){if(S.loc[id]===key)return id;}return null;}
@@ -1904,6 +1930,8 @@ function purgeForTravel(extraKeep){
     var m=CARDS[id];if(!m)return;
     if(m.type!=="SC"&&m.type!=="DC")return;
     if(keep[id])return;
+    /* an unread subject marked keepUnexplored rides along until it is read */
+    if(m.keepUnexplored&&!(S.explored&&S.explored[id]))return;
     despawn(id);
   });
   renderSlots();
@@ -2087,7 +2115,21 @@ function findRecipe(a,b){
   }
   return null;
 }
-function anyDC(){for(var id in S.discovered){if(CARDS[id]&&CARDS[id].type==="DC")return true;}return false;}
+function anyDC(){
+  for(var id in S.discovered){
+    var m=CARDS[id];if(!m)continue;
+    if(m.type==="DC")return true;
+    if(m.type==="SC"&&(m.acs||[]).indexOf("DRIVE")!==-1)return true;
+  }
+  return false;
+}
+/* a subject is still worth acting on only while something it can yield is
+   both undiscovered and ungated by the permanent card it produces */
+function pending(id){
+  if(S.discovered[id])return false;
+  var g=CARDS[id]&&CARDS[id].gatePC;
+  return !(g&&S.discovered[g]);
+}
 function evaluate(){
   if(!S.ac)return{ready:false,hint:T("hint_place_action")};
   if(S.ac==="EXPLORE"){
@@ -2095,7 +2137,7 @@ function evaluate(){
     if(!s)return{ready:false,hint:""};
     var out=EXPLORE_RES[s];
     if(!out)return{ready:false,hint:T("hint_nothing_explore"),warn:true};
-    var fresh=out.filter(function(id){return!S.discovered[id];});
+    var fresh=out.filter(pending);
     var walkOnly=EXPLORE_SCENE[s]&&EXPLORE_SCENE[s].cards&&out.length===0;
     return{ready:true,done:!walkOnly&&fresh.length===0,out:out,hint:""};
   }
@@ -2158,6 +2200,7 @@ function midSceneReset(keep){
   S.ac=null;
   purgeForTravel(keep);
   relayout();
+  syncSceneCards();
   renderSlots();
 }
 var UI_CUT=220;   // fast UI fade, out before a cut scene and back in after it
@@ -2218,12 +2261,32 @@ function enterLocation(cfg){
   var ob=cfg.obj?T(cfg.obj):cfg.objective,
       mg=cfg.msgKey?T(cfg.msgKey):cfg.msg;
   if(S.scene!=="opening"){az.classList.add("show");topScrim.classList.add("show");}
-  (cfg.cards||[]).forEach(function(id,i){setTimeout(function(){spawn(id,true);},i*D(500));});
+  var list=(cfg.cards||[]).slice(),blocked=false;
+  Object.keys(CARDS).forEach(function(id){
+    if(CARDS[id].home===S.scene&&list.indexOf(id)===-1)list.push(id);
+  });
+  list.forEach(function(id){
+    var g=CARDS[id].gatePC;
+    if(g&&S.discovered[g])blocked=true;
+  });
+  if(blocked&&cfg.whenGated)cfg.whenGated.forEach(function(id){
+    if(list.indexOf(id)===-1)list.push(id);
+  });
+  list.forEach(function(id,i){setTimeout(function(){spawn(id,true);},i*D(500));});
   if(ob)setObjective(ob);
   if(mg)pushMessage(mg,cfg.kind||"gold",3000);
   renderSlots();
 }
 
+/* a destination may carry subjects forward only while they are still unread —
+   once explored, their knowledge is spent and the object stays behind */
+function destKeep(dest){
+  var k=dest.keep;
+  if(!k)return k;
+  if(!dest.keepUnexplored)return k.slice();
+  return k.filter(function(id){return !(S.explored&&S.explored[id]);});
+}
+/* ---------- execute — subjects remain in their slots ---------- */
 function execute(r){
   if(r.done){
     (r.out||[]).filter(function(id){return els[id];}).forEach(function(id,i){
@@ -2237,14 +2300,15 @@ function execute(r){
   }
   S.actions++;
   if(S.ac==="EXPLORE"){
-    var subj=occupant("sc0"),out=EXPLORE_RES[subj],fresh=out.filter(function(id){return!S.discovered[id];});
+    var subj=occupant("sc0"),out=EXPLORE_RES[subj],fresh=out.filter(pending);
+    S.explored[subj]=true;
     var spawnFresh=function(){fresh.forEach(function(id,i){setTimeout(function(){spawn(id,true);},i*D(500));});};
     var announce=function(){
       if(subj==="DASHBOARD"){pushMessage(T("msg_dashboard"),"gold",2800);setObjective(T("obj_search_car"));}
       else if(subj==="RADIO")pushMessage(T("msg_radio"),"radio",4200);
       else if(subj==="SUN_SHIELD")pushMessage(T("msg_sun_shield"),"gold",2600);
       else if(subj==="GLOVE_BOX")pushMessage(T("msg_glove_box"),"gold",2600);
-      else if(subj==="MAP"){pushMessage(T("msg_map"),"gold",2800);setObjective(T("obj_start_car"));}
+      else if(subj==="MAP"){pushMessage(T("msg_map"),"gold",2800);setObjective(T(S.discovered.DRIVE?"obj_to_station":"obj_start_car"));}
       else if(subj==="PUMPS")pushMessage(T("msg_pumps"),"gold",3200);
       else if(subj==="DOOR")pushMessage(T("msg_door"),"gold",2200);
       else if(subj==="COUNTER"){pushMessage(T("msg_counter"),"gold",2800);setObjective(T("obj_open_register"));}
@@ -2254,6 +2318,8 @@ function execute(r){
     var walk=EXPLORE_SCENE[subj];
     if(walk){
       S.busy=true;
+      var walkKeep=(walk.keep||[]).slice();
+      if(subj==="DOOR"&&!S.discovered.DRY_PUMPS)walkKeep.push("PUMPS");
       if(walk.cut){
         bgReady(walk.scene);
         playCutscene({src:walk.cut,to:walk.scene},function(){
@@ -2261,7 +2327,7 @@ function execute(r){
           spawnFresh();announce();
           S.busy=false;
         },function(){
-          midSceneReset(walk.keep);
+          midSceneReset(walkKeep);
           showScene(walk.scene);
         });
       }else{
@@ -2269,7 +2335,7 @@ function execute(r){
           S.busy=false;
           enterLocation(walk);
           spawnFresh();announce();
-        },null,function(){midSceneReset(walk.keep);});
+        },null,function(){midSceneReset(walkKeep);});
       }
       return;
     }
@@ -2285,16 +2351,26 @@ function execute(r){
   }
   if(S.ac==="APPLY"){
     var rec=findRecipe(occupant("sc0"),occupant("sc1"));
-    spawn(rec.out,true);
-    if(rec.out==="DRIVE"){
-      engineIgnite();
-      pushMessage(T("msg_engine"),"gold",3200);
-      setObjective(T("obj_to_station"));
-    }else if(rec.out==="RECEIPT"){
-      pushMessage(T("msg_receipt"),"radio",3600);
-      setObjective(T("obj_read_map"));
+    var deliver=function(){
+      spawn(rec.out,true);
+      if(rec.out==="DRIVE"){
+        engineIgnite();
+        pushMessage(T("msg_engine"),"gold",3200);
+        setObjective(T("obj_to_station"));
+      }else if(rec.out==="RECEIPT"){
+        pushMessage(T("msg_receipt"),"radio",3600);
+        setObjective(T("obj_read_map"));
+      }
+      renderSlots();
+    };
+    var acut=APPLY_CUTS[rec.out];
+    if(acut){
+      S.busy=true;stopInertia(null);finishTravels();renderSlots();
+      playCutscene(acut,function(){S.busy=false;deliver();});
+      return;
     }
-    renderSlots();return;
+    deliver();
+    return;
   }
   if(S.ac==="DRIVE"){
     var dc=occupant("dc"),dest=DRIVE_DEST[dc];
@@ -2309,7 +2385,7 @@ function execute(r){
       if(dest.end){renderMessage();showEndCard();}
       else enterLocation(dest);
     },null,function(){
-      midSceneReset();
+      midSceneReset(destKeep(dest));
       if(dest.end)music("main",2200);
     });
   }
