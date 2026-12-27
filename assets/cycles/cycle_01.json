@@ -1,0 +1,534 @@
+{
+  "format": "tle-cycle-path-map",
+  "version": 1,
+  "cycle": 1,
+  "title": "THE LAST EXIT",
+  "carry": {
+    "enabled": true,
+    "hand": [
+      "EXPLORE",
+      "APPLY",
+      "DRIVE",
+      "RADIO",
+      "MAP"
+    ],
+    "objective": "obj_carry_on"
+  },
+  "cards": {
+    "EXPLORE": {
+      "types": [
+        "AC"
+      ],
+      "tk": "explore_ac",
+      "key": "E",
+      "icon": "assets/image/compass.png"
+    },
+    "APPLY": {
+      "types": [
+        "AC"
+      ],
+      "tk": "apply_ac",
+      "key": "A",
+      "icon": "assets/image/apply.png"
+    },
+    "DRIVE": {
+      "types": [
+        "AC"
+      ],
+      "tk": "drive_ac",
+      "key": "D",
+      "icon": "assets/image/drive.png"
+    },
+    "DASHBOARD": {
+      "types": [
+        "SC"
+      ],
+      "tk": "dashboard_sc",
+      "verbs": [
+        "EXPLORE"
+      ]
+    },
+    "START_SWITCH": {
+      "types": [
+        "SC"
+      ],
+      "tk": "start_switch_sc",
+      "verbs": [
+        "APPLY"
+      ]
+    },
+    "RADIO": {
+      "types": [
+        "SC"
+      ],
+      "tk": "radio_sc",
+      "verbs": [
+        "EXPLORE"
+      ],
+      "keepUnexplored": true,
+      "scenes": [
+        "driver",
+        "station",
+        "fallen_tree"
+      ]
+    },
+    "GLOVE_BOX": {
+      "types": [
+        "SC"
+      ],
+      "tk": "glove_box_sc",
+      "verbs": [
+        "EXPLORE"
+      ]
+    },
+    "SUN_SHIELD": {
+      "types": [
+        "SC"
+      ],
+      "tk": "sun_shield_sc",
+      "verbs": [
+        "EXPLORE"
+      ]
+    },
+    "CAR_KEY": {
+      "types": [
+        "SC"
+      ],
+      "tk": "car_key_sc",
+      "verbs": [
+        "APPLY"
+      ]
+    },
+    "MAP": {
+      "types": [
+        "SC"
+      ],
+      "tk": "map_sc",
+      "verbs": [
+        "EXPLORE"
+      ]
+    },
+    "PUMPS": {
+      "types": [
+        "SC"
+      ],
+      "tk": "pumps_sc",
+      "verbs": [
+        "EXPLORE"
+      ],
+      "home": "station",
+      "gate": "DRY_PUMPS"
+    },
+    "DOOR": {
+      "types": [
+        "DC"
+      ],
+      "tk": "door_sc",
+      "verbs": [
+        "DRIVE"
+      ],
+      "dest": {
+        "scene": "station_interior",
+        "keep": [
+          "PUMPS"
+        ],
+        "keepUnexplored": true,
+        "msg": "msg_door",
+        "kind": "gold",
+        "ms": 2200
+      }
+    },
+    "COUNTER": {
+      "types": [
+        "SC"
+      ],
+      "tk": "counter_sc",
+      "verbs": [
+        "EXPLORE"
+      ]
+    },
+    "BRASS_KEYS": {
+      "types": [
+        "SC"
+      ],
+      "tk": "brass_keys_sc",
+      "verbs": [
+        "APPLY"
+      ],
+      "scenes": [
+        "station_interior"
+      ],
+      "home": "station_interior",
+      "gate": "RECEIPT"
+    },
+    "REGISTER": {
+      "types": [
+        "SC"
+      ],
+      "tk": "register_sc",
+      "verbs": [
+        "APPLY"
+      ],
+      "scenes": [
+        "station_interior"
+      ],
+      "home": "station_interior",
+      "gate": "RECEIPT"
+    },
+    "OLD_MAP": {
+      "types": [
+        "SC"
+      ],
+      "tk": "old_map_sc",
+      "verbs": [
+        "EXPLORE"
+      ]
+    },
+    "FALLEN_TREE": {
+      "types": [
+        "SC"
+      ],
+      "tk": "fallen_tree_sc",
+      "verbs": [
+        "EXPLORE"
+      ],
+      "home": "fallen_tree",
+      "gate": "INITIALS"
+    },
+    "MEDICAL_MESSAGE": {
+      "types": [
+        "PC"
+      ],
+      "tk": "medical_message_pc",
+      "qk": "quote_medical"
+    },
+    "DRY_PUMPS": {
+      "types": [
+        "PC"
+      ],
+      "tk": "dry_pumps_pc",
+      "qk": "quote_dry_pumps"
+    },
+    "RECEIPT": {
+      "types": [
+        "PC"
+      ],
+      "tk": "receipt_pc",
+      "qk": "quote_receipt"
+    },
+    "INITIALS": {
+      "types": [
+        "PC"
+      ],
+      "tk": "initials_pc",
+      "qk": "quote_initials"
+    },
+    "GAS_STATION": {
+      "types": [
+        "DC"
+      ],
+      "tk": "gas_station_dc",
+      "verbs": [
+        "DRIVE"
+      ],
+      "dest": {
+        "scene": "station",
+        "msg": "msg_station",
+        "kind": "gold",
+        "ms": 3000
+      }
+    },
+    "WOODS_ROAD": {
+      "types": [
+        "DC"
+      ],
+      "tk": "woods_road_dc",
+      "verbs": [
+        "DRIVE"
+      ],
+      "dest": {
+        "scene": "fallen_tree",
+        "msg": "msg_fallen_tree",
+        "kind": "warn",
+        "ms": 3000
+      }
+    },
+    "BACK_TO_CAR": {
+      "types": [
+        "DC"
+      ],
+      "tk": "back_to_car_dc",
+      "verbs": [
+        "DRIVE"
+      ],
+      "dest": {
+        "scene": "opening",
+        "end": true
+      }
+    }
+  },
+  "scenes": {
+    "driver": {
+      "label": "DRIVER",
+      "bg": "assets/background/draiver.png",
+      "bgAlt": "assets/background/driver.png",
+      "cut": "assets/cut_scene/first_scene.mp4",
+      "entry": [
+        "EXPLORE",
+        "APPLY",
+        "DASHBOARD"
+      ],
+      "objective": "obj_explore_dashboard",
+      "goal": "MEDICAL_MESSAGE",
+      "amb": "amb",
+      "engine": true,
+      "rows": [
+        {
+          "target": "MEDICAL_MESSAGE",
+          "verb": "E",
+          "cells": [
+            "DASHBOARD",
+            "RADIO",
+            "MEDICAL_MESSAGE",
+            null
+          ],
+          "cut": "assets/cut_scene/radio.mp4",
+          "msg": "msg_radio",
+          "kind": "radio",
+          "ms": 4200
+        },
+        {
+          "target": "DRIVE",
+          "verb": "A",
+          "cells": [
+            "DASHBOARD",
+            "SUN_SHIELD",
+            "CAR_KEY",
+            "DRIVE"
+          ],
+          "with": [
+            "START_SWITCH"
+          ],
+          "msg": "msg_engine",
+          "kind": "gold",
+          "ms": 3200,
+          "objective": "obj_to_station"
+        },
+        {
+          "target": "DRIVE",
+          "verb": "A",
+          "cells": [
+            "DASHBOARD",
+            "START_SWITCH",
+            null,
+            "DRIVE"
+          ],
+          "with": [
+            "CAR_KEY"
+          ]
+        },
+        {
+          "target": "GAS_STATION",
+          "verb": "E",
+          "cells": [
+            "DASHBOARD",
+            "GLOVE_BOX",
+            "MAP",
+            "GAS_STATION"
+          ]
+        }
+      ],
+      "notes": {
+        "DASHBOARD": {
+          "msg": "msg_dashboard",
+          "kind": "gold",
+          "ms": 2800,
+          "objective": "obj_search_car"
+        },
+        "SUN_SHIELD": {
+          "msg": "msg_sun_shield",
+          "kind": "gold",
+          "ms": 2600
+        },
+        "GLOVE_BOX": {
+          "msg": "msg_glove_box",
+          "kind": "gold",
+          "ms": 2600
+        },
+        "MAP": {
+          "msg": "msg_map",
+          "kind": "gold",
+          "ms": 2800,
+          "objective": "obj_start_car",
+          "objectiveIf": {
+            "card": "DRIVE",
+            "then": "obj_to_station"
+          }
+        }
+      }
+    },
+    "station": {
+      "label": "GAS STATION",
+      "bg": "assets/background/gas_station.png",
+      "entry": [
+        "PUMPS",
+        "DOOR"
+      ],
+      "objective": "obj_search_station",
+      "msg": "msg_station",
+      "kind": "gold",
+      "goal": "DRY_PUMPS",
+      "amb": "amb",
+      "engine": true,
+      "rows": [
+        {
+          "target": "DRY_PUMPS",
+          "verb": "E",
+          "cells": [
+            "PUMPS",
+            "DRY_PUMPS",
+            null,
+            null
+          ],
+          "msg": "msg_pumps",
+          "kind": "gold",
+          "ms": 3200
+        }
+      ]
+    },
+    "station_interior": {
+      "label": "SHOP INTERIOR",
+      "bg": "assets/background/station_interior.png",
+      "entry": [
+        "COUNTER"
+      ],
+      "objective": "obj_behind_counter",
+      "msg": "msg_inside",
+      "kind": "gold",
+      "goal": "RECEIPT",
+      "amb": "amb",
+      "engine": false,
+      "rows": [
+        {
+          "target": "RECEIPT",
+          "verb": "A",
+          "cells": [
+            "COUNTER",
+            "REGISTER",
+            "RECEIPT",
+            null
+          ],
+          "with": [
+            "BRASS_KEYS"
+          ],
+          "cut": "assets/cut_scene/receipt.mp4",
+          "msg": "msg_receipt",
+          "kind": "radio",
+          "ms": 3600,
+          "objective": "obj_read_map"
+        },
+        {
+          "target": "RECEIPT",
+          "verb": "A",
+          "cells": [
+            "COUNTER",
+            "BRASS_KEYS",
+            "RECEIPT",
+            null
+          ],
+          "with": [
+            "REGISTER"
+          ]
+        },
+        {
+          "target": "WOODS_ROAD",
+          "verb": "E",
+          "cells": [
+            "COUNTER",
+            "OLD_MAP",
+            "WOODS_ROAD",
+            null
+          ]
+        }
+      ],
+      "notes": {
+        "COUNTER": {
+          "msg": "msg_counter",
+          "kind": "gold",
+          "ms": 2800,
+          "objective": "obj_open_register"
+        },
+        "OLD_MAP": {
+          "msg": "msg_old_map",
+          "kind": "gold",
+          "ms": 2800,
+          "objective": "obj_drive_woods"
+        }
+      }
+    },
+    "fallen_tree": {
+      "label": "FALLEN TREE",
+      "bg": "assets/background/fallen_tree.png",
+      "entry": [
+        "FALLEN_TREE"
+      ],
+      "objective": "obj_road_blocked",
+      "msg": "msg_fallen_tree",
+      "kind": "warn",
+      "goal": "",
+      "fallback": [
+        "BACK_TO_CAR"
+      ],
+      "amb": "amb",
+      "engine": true,
+      "rows": [
+        {
+          "target": "FALLEN_TREE",
+          "verb": "E",
+          "cells": [
+            "FALLEN_TREE",
+            null,
+            null,
+            null
+          ],
+          "to": {
+            "scene": "tree_initials"
+          }
+        }
+      ],
+      "notes": {
+        "FALLEN_TREE": {
+          "msg": "msg_initials",
+          "kind": "gold",
+          "ms": 3400,
+          "objective": "obj_back_to_car"
+        }
+      }
+    },
+    "tree_initials": {
+      "label": "TREE INITIALS",
+      "bg": "assets/background/tree_initials.png",
+      "cut": "assets/cut_scene/initials.mp4",
+      "entry": [
+        "INITIALS",
+        "BACK_TO_CAR"
+      ],
+      "objective": "obj_back_to_car",
+      "goal": "",
+      "amb": "amb",
+      "engine": false,
+      "rows": []
+    },
+    "opening": {
+      "label": "OPENING",
+      "bg": "assets/background/opening.png",
+      "cut": "assets/cut_scene/white_light.mp4",
+      "entry": [],
+      "end": true,
+      "goal": "",
+      "music": "main",
+      "engine": false,
+      "rows": []
+    }
+  }
+}
