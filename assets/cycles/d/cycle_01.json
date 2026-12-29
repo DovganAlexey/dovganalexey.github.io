@@ -266,7 +266,6 @@
     "driver": {
       "label": "DRIVER",
       "bg": "assets/background/draiver.png",
-      "bgAlt": "assets/background/driver.png",
       "cut": "assets/cut_scene/first_scene.mp4",
       "entry": [
         "EXPLORE",

@@ -63,14 +63,14 @@
       ],
       "tk": "radio_sc",
       "verbs": [
-        "EXPLORE"
+        "APPLY"
       ],
-      "keepUnexplored": true,
       "scenes": [
         "driver",
         "station",
         "fallen_tree"
-      ]
+      ],
+      "keepUnexplored": true
     },
     "GLOVE_BOX": {
       "types": [
@@ -265,13 +265,29 @@
         "scene": "opening",
         "end": true
       }
+    },
+    "FUSE": {
+      "types": [
+        "SC"
+      ],
+      "tk": "fuse_sc",
+      "verbs": [
+        "APPLY"
+      ],
+      "scenes": [
+        "driver",
+        "station",
+        "station_interior",
+        "fallen_tree"
+      ],
+      "home": "station_interior",
+      "gate": "MEDICAL_MESSAGE"
     }
   },
   "scenes": {
     "driver": {
       "label": "DRIVER",
-      "bg": "assets/background/draiver.png",
-      "bgAlt": "assets/background/driver.png",
+      "bg": "assets/background/driver.png",
       "cut": "assets/cut_scene/first_scene.mp4",
       "entry": [
         "EXPLORE",
@@ -283,20 +299,6 @@
       "amb": "amb",
       "engine": true,
       "rows": [
-        {
-          "target": "MEDICAL_MESSAGE",
-          "verb": "E",
-          "cells": [
-            "DASHBOARD",
-            "RADIO",
-            "MEDICAL_MESSAGE",
-            null
-          ],
-          "cut": "assets/cut_scene/radio.mp4",
-          "msg": "msg_radio",
-          "kind": "radio",
-          "ms": 4200
-        },
         {
           "target": "DRIVE",
           "verb": "A",
@@ -336,6 +338,31 @@
             "MAP",
             "GAS_STATION"
           ]
+        },
+        {
+          "target": "RADIO",
+          "verb": "E",
+          "cells": [
+            "DASHBOARD",
+            "RADIO",
+            null,
+            null
+          ]
+        },
+        {
+          "target": "MEDICAL_MESSAGE",
+          "verb": "A",
+          "cells": [
+            "RADIO",
+            "MEDICAL_MESSAGE",
+            null,
+            null
+          ],
+          "with": [
+            "FUSE"
+          ],
+          "cut": "assets/cut_scene/radio.mp4",
+          "msg": "msg_radio"
         }
       ],
       "notes": {
@@ -392,7 +419,8 @@
           ],
           "msg": "msg_pumps",
           "kind": "gold",
-          "ms": 3200
+          "ms": 3200,
+          "cut": "assets/audio/no_gas_speech.mp3"
         }
       ]
     },
@@ -447,6 +475,16 @@
             "COUNTER",
             "OLD_MAP",
             "WOODS_ROAD",
+            null
+          ]
+        },
+        {
+          "target": "FUSE",
+          "verb": "E",
+          "cells": [
+            "COUNTER",
+            "FUSE",
+            null,
             null
           ]
         }
