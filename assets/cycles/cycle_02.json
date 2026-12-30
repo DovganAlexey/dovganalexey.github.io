@@ -305,7 +305,9 @@
     "station_interior": {
       "label": "SHOP INTERIOR",
       "bg": "assets/background/station_interior.png",
-      "entry": [],
+      "entry": [
+        "PUMPS"
+      ],
       "objective": "obj_behind_counter",
       "msg": "msg_inside",
       "kind": "gold",

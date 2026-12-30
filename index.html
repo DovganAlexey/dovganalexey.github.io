@@ -18,9 +18,10 @@
 --fog:#93a7b4;--fog-dim:#5f7280;--paper:#e9e6dc;
 --sodium:#ffb454;--sodium-deep:#e08b1d;--red:#ff5d5d;--phosphor:#52e0a4;
 --gold:#d4a94e;--gold-hi:#f2d38a;--steel:#84b4d8;--violet:#a98cd8;--rust:#e07a3c;
---fd:'Unbounded',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,Consolas,monospace;
---card-scale:1.2;--u:16px;
---cw-base:calc(var(--u)*7.375);
+--fd:'Unbounded',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,Consolas,monospace;--card-scale:1.2;--u:16px;
+/* map plate geometry — x/y are in --u units (1u = 1% of stage width).
+   negative x bleeds the plate off the left edge; scale multiplies the 13u base */
+--map-x:-2.0;--map-y:-0.5;--map-scale:1.2;--map-tilt:0deg;--map-lift:0.8;--cw-base:calc(var(--u)*7.375);
 --cw:calc(var(--cw-base)*var(--card-scale));--ch:calc(var(--cw)*1.4);
 --acw:calc(var(--cw)*1.4);--ach:var(--cw);
 --card-font:13px;
@@ -244,14 +245,10 @@ body.dragging-active .card{cursor:grabbing}
 #archDeck .dk:nth-child(2){transform:translate(calc(var(--u)*-.45),calc(var(--u)*-.45)) rotate(-2deg);opacity:.78}
 #archDeck .dk:nth-child(3){display:grid;place-items:center}
 #archDeck .dk b{font-family:var(--fd);font-weight:900;font-size:calc(var(--u)*1.6);color:var(--gold-hi);letter-spacing:.06em;margin-top:calc(var(--u)*.7)}
-#archDeck .dk i{position:absolute;top:calc(var(--u)*.55);left:0;right:0;text-align:center;font-style:normal;font-family:var(--fm);font-size:calc(var(--u)*.62);letter-spacing:.24em;color:var(--gold)}
-#mapBtn{position:absolute;left:calc(var(--u)*-1.1);bottom:calc(var(--u)*1.1);z-index:34;width:calc(var(--u)*13);cursor:pointer;opacity:0;visibility:hidden;transform:rotate(4deg);transition:opacity calc(.4s*var(--ak)),transform calc(.3s*var(--ak)),visibility calc(.4s*var(--ak));filter:drop-shadow(0 10px 26px rgba(0,0,0,.7))}
+#archDeck .dk i{position:absolute;top:calc(var(--u)*.55);left:0;right:0;text-align:center;font-style:normal;font-family:var(--fm);font-size:calc(var(--u)*.62);letter-spacing:.24em;color:var(--gold)}#mapBtn{position:absolute;left:calc(var(--u)*var(--map-x));bottom:calc(var(--u)*var(--map-y));z-index:34;width:calc(var(--u)*13*var(--map-scale));cursor:pointer;opacity:0;visibility:hidden;transform:rotate(var(--map-tilt));transform-origin:50% 90%;transition:opacity calc(.4s*var(--ak)),transform calc(.3s*var(--ak)),visibility calc(.4s*var(--ak));filter:drop-shadow(0 10px 26px rgba(0,0,0,.7))}
 #mapBtn.show{opacity:1;visibility:visible}
-#mapBtn:hover{transform:rotate(4deg) translate(calc(var(--u)*1.1),calc(var(--u)*-.7))}
-#mapBtn img{display:block;width:100%;height:auto}
-#mapBtn .mbLabel{display:none;font-family:var(--fm);font-size:calc(var(--u)*.8);letter-spacing:.24em;color:#c9f0e0;background:rgba(10,18,14,.92);border:1px solid rgba(63,174,135,.45);border-radius:99px;padding:calc(var(--u)*.6) calc(var(--u)*1.2);text-align:center}
-#mapBtn.noimg{left:14px;bottom:14px;width:auto;transform:none}
-#mapBtn.noimg:hover{transform:translateY(-3px)}
+#mapBtn:hover{transform:rotate(var(--map-tilt)) translate(calc(var(--u)*var(--map-lift)),calc(var(--u)*var(--map-lift)*-.64))}#mapBtn img{display:block;width:100%;height:auto}
+#mapBtn .mbLabel{display:none;font-family:var(--fm);font-size:calc(var(--u)*.8);letter-spacing:.24em;color:#c9f0e0;background:rgba(10,18,14,.92);border:1px solid rgba(63,174,135,.45);border-radius:99px;padding:calc(var(--u)*.6) calc(var(--u)*1.2);text-align:center}#mapBtn.noimg{left:calc(var(--u)*.9);bottom:calc(var(--u)*var(--map-y));width:auto;transform:none}#mapBtn.noimg:hover{transform:translateY(-3px)}
 #mapBtn.noimg .mbLabel{display:block}
 @keyframes uiBeckon{
 0%,100%{filter:drop-shadow(0 10px 26px rgba(0,0,0,.7)) drop-shadow(0 0 calc(var(--u)*.25) rgba(255,180,84,.3))}
@@ -298,9 +295,7 @@ body.dragging-active .card{cursor:grabbing}
 #motionBtn,#soundBtn{padding:7px 12px;font-size:9px}
 #soundBtn{bottom:48px}
 #mixPanel{width:180px;bottom:86px;padding:8px 10px 10px}
-#archDeck{right:calc(var(--u)*-4)}
-#mapBtn{width:calc(var(--u)*16)}
-}
+#archDeck{right:calc(var(--u)*-4)}#mapBtn{width:calc(var(--u)*13*var(--map-scale)*1.23)}}
 </style>
 </head>
 <body>
